@@ -1,0 +1,11 @@
+/entrada/*
+!/entrada/.gitkeep
+.env*
+*.psd
+*.cmo3
+*.blend
+*.vroid
+*.zip
+Thumbs.db
+.DS_Store
+*.log

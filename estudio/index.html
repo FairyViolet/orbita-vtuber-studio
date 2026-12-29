@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Órbita · Estudio VTuber</title>
+<link rel="stylesheet" href="estilo.css">
+<header><strong>✦ &nbsp; ÓRBITA</strong> <span>Estudio VTuber</span><button id="salida">Abrir salida OBS ↗</button></header>
+<main>
+<section id="escena"><div id="actor"></div><span id="estado"></span></section>
+<aside>
+<label for="modelo">PERSONAJE</label><select id="modelo"></select>
+<h2>Expresiones</h2><div id="poses"></div>
+<label class="fila"><input type="checkbox" id="auto" checked> Parpadeo automático</label>
+<h2>Voz</h2>
+<button id="mic">Activar micrófono</button>
+<meter id="nivel" min="0" max="0.15" value="0"></meter>
+<label for="umbral">Umbral de voz <output id="valor">2 %</output></label>
+<input id="umbral" type="range" min="0.3" max="15" value="2" step="0.1">
+<small id="aviso" role="status">Mantén pulsada la barra espaciadora para hablar sin micrófono.</small>
+</aside></main>
+<script src="catalogo.js"></script><script src="motor.js"></script></html>
