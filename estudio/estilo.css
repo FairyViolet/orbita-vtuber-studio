@@ -55,7 +55,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:20px;margin-bott
 #escena[data-fondo=radio]{container-type:size;background:#1b102a url(fondos/radio-lunar.webp) 5% center/cover no-repeat}
 /* Con poco ancho, conservar la mariposa y la luna sin estirar el decorado. */
 @container (aspect-ratio < 3/2){
-  #escena[data-fondo=radio]::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 78%,#170919) top/100% 60cqw no-repeat,url(fondos/radio-lunar.webp) left top/107% auto no-repeat #170919}
+  #escena[data-fondo=radio]::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 78%,#170919 98%) top/100% 61cqw no-repeat,url(fondos/radio-lunar.webp) left top/107% auto no-repeat #170919}
 }
 .estudio #escena{border-radius:0}
 .fondos{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--marco);background:var(--brillo)}

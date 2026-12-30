@@ -1,5 +1,7 @@
 # Reporte de skills y herramientas · Órbita
 
+**Sexta entrega, 30/12/2026.** ImageGen integrado produjo la expresión y el decorado de [Iris · Luz de luna](../personajes/iris-luna/README.md). Se usaron Node y FFmpeg para componer los PNG y convertir el fondo a WebP, y el MCP y el editor de Órbita para las capas y el conjunto. Sin instalaciones ni nuevas dependencias de ejecución.
+
 **Taller 3D.** La edición usa WebGL 2. El render opcional de alta calidad usa el Blender local en segundo plano, Cycles y una gráfica que admita OptiX o CUDA. Probado en Blender 5.3.1 con NVIDIA GeForce RTX 4060. La ruta del ejecutable se resuelve en [render.mjs](../herramientas/render.mjs). No se instalaron paquetes ni se cambiaron los controladores.
 
 **Cuarta entrega, 30/12/2026.** Se usó ImageGen para las placas de Iris y una ilustración con acabado 3D. [Prompts](../personajes/iris/arte/prompts.md). La app sigue sin paquetes obligatorios. El visor usa WebGL 2. Playwright es opcional para los recorridos de interfaz y el recorte inicial de Iris. Los scripts aceptan la ruta del paquete Node en `ORBITA_PLAYWRIGHT`. En este equipo se utilizó el paquete ya disponible junto a Playwright para Python y se comprobó el GLB en Blender 5.3.1. No se instalaron dependencias.
@@ -30,6 +32,7 @@ Los recuentos y enlaces de origen están en la [consulta inicial](sistema.md#inv
 - **PowerShell y FFmpeg:** reconstrucción de PNG de Luma. **FFprobe:** inspección del formato RGBA. No son requisitos de reproducción.
 - **Node.js:** necesario para el editor, la conexión con IA y las pruebas; no para abrir el estudio. Sin paquetes que instalar.
 - **qrcode-generator 2.0.4** (MIT): copia local en `estudio/nix/qrcode.js`, dibuja el código para conectar el móvil. Las tipografías OFL y los gráficos de Mi Mundo Nix están en la misma carpeta con sus [licencias](../estudio/nix/LICENCIAS.txt). Nada se descarga al usar la app.
+- **OBS Studio 32.2.2:** conexión opcional por su WebSocket y fuente de navegador, probada en una copia portátil. **iFacialMocap:** opcional y de pago, protocolo UDP simulado en las pruebas. **obs-kinect:** complemento ya presente en el OBS de Iris; no se ha probado.
 - **Edge o Chrome sin ventana:** fotografía al personaje para la IA y exporta los PNG.
 - **Claude Code y Codex:** opcionales. La pestaña IA usa la sesión y el plan del usuario.
 - **MCP `orbita`:** servidor propio del repositorio, no una skill externa. **Playwright del navegador integrado:** pruebas puntuales de interfaz y audio simulado. No se instaló un entorno de pruebas en el repositorio.

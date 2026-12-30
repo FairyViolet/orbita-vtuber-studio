@@ -6,9 +6,17 @@ Prototipo local para probar personajes PNG con voz y parpadeo. No requiere cuent
 
 [**Abrir el estudio**](estudio/index.html) · [Plan de producción](docs/sistema.md) · [Ficha de Luma](personajes/luma/README.md)
 
+## Iris · Luz de luna y Radio lunar
+
+El [estudio](estudio/index.html) abre con [Iris · Luz de luna](personajes/iris-luna/README.md) y el escenario **Radio lunar**. En **Reposo**, mantén pulsada la barra espaciadora para hablar. El parpadeo es automático. El micrófono solo se activa si lo pides.
+
+[Vista previa de la escena](personajes/iris-luna/directo.png) · [Cuatro PNG transparentes](personajes/iris-luna/png/)
+
+Debajo del retrato puedes elegir **Radio lunar** o **Clásico** para cualquier personaje. Para mostrar la escena completa, marca **Incluir fondo en OBS** antes de abrir la salida. Se abre en formato panorámico. Puedes cambiar el fondo con la ventana abierta. Si ya la tenías abierta en formato cuadrado, ajusta su tamaño o vuelve a abrirla. Los PNG exportados conservan su transparencia.
+
 ## Iris y el editor de capas
 
-Abre [Abrir editor.cmd](Abrir%20editor.cmd), elige **Iris · Mariposa** y pulsa **Capas**. Si Órbita ya estaba abierta con la versión anterior, ciérrala y ábrela de nuevo. El estudio conserva a Luma como primera opción.
+Abre [Abrir editor.cmd](Abrir%20editor.cmd), elige **Iris · Mariposa** y pulsa **Capas** para editar sus 41 piezas. **Iris · Luz de luna** tiene tres capas y Luma conserva su vestuario. Si Órbita ya estaba abierta con la versión anterior, ciérrala y ábrela de nuevo.
 
 - **Subir capas** admite uno o varios PNG transparentes o SVG con viewBox. Cada archivo crea una pieza. Elige grupo, posición respecto a la ropa y cuándo se ve. Para importar una pieza ya alineada conserva el lienzo completo de 1254 × 1254. Anota autoría y permiso.
 - El círculo alterna la visibilidad. Selecciona la miniatura y baja hasta los ajustes. Puedes mover el marco y tirar de la esquina, usar los campos numéricos, cambiar el color, girar, reemplazar el dibujo o reordenarlo con las flechas. Al cruzar de plano, la pieza adopta el plano de su vecina.
@@ -50,11 +58,30 @@ Si usas VPN y el móvil no llega, desactívala o fija la dirección del PC en la
 
 La app tiene su propio perfil de navegador: la primera vez volverá a pedir permiso para el micrófono.
 
+## Directo en OBS, 2D o 3D
+
+1. Abre [Abrir editor.cmd](Abrir%20editor.cmd) y después OBS.
+2. En OBS: **Herramientas → Ajustes del servidor WebSocket → Habilitar**. Copia la contraseña de **Mostrar información de conexión**.
+3. En Órbita, pestaña **obs**: pega la contraseña, pulsa **Conectar** y **Añadir Órbita a la escena actual**. Crea una fuente de navegador transparente, sin croma. La contraseña no se guarda. Los botones de **Escenas** cambian la escena que está en directo.
+4. Añade el micrófono en OBS una sola vez: la fuente solo aporta imagen. Si OBS se abrió antes que Órbita, pulsa **Actualizar** en la fuente.
+5. Debajo del escenario elige **2D** o **3D**. El 3D usa la ropa y los accesorios puestos; arrastra al personaje para girarlo. **Ajustar** una prenda muestra el dibujo plano mientras la mueves. En **directo** cambias el movimiento, el giro y la inclinación.
+6. Para dar tu propio volumen, esculpe en **Capas → Abrir relieve 3D** y pulsa **Usar este relieve en directo**. El relieve anterior queda en `historial/`.
+
+El 3D es un relieve frontal con giros de hasta 28°. No tiene espalda, brazos articulados ni esqueleto.
+
+### Cara con iPhone
+
+Instala [iFacialMocap](https://www.ifacialmocap.com/) (de pago; iFacialMocapTr es la prueba gratuita), ábrela en el mismo wifi y escribe en **directo → Cara con iPhone** la dirección que muestra la app. Sigue el giro de la cabeza, la boca y los párpados con la cámara frontal. El LiDAR trasero no se usa para la cara. Si Windows pregunta, permite solo redes privadas. Si gira al revés, marca **Invertir izquierda y derecha**.
+
+### Kinect v2
+
+No está integrado en Órbita. El complemento `obs-kinect` puede usarlo en OBS como cámara y para quitar el fondo. Necesita el adaptador USB 3.0 con corriente y Kinect for Windows SDK 2.0, que Microsoft no declara compatible con Windows 11.
+
 ## Primera prueba
 
 1. Abre **estudio/index.html** desde el Explorador con Chrome o Edge. Selecciona Reposo. Mantén Espacio y suelta: solo debe cambiar la boca. Las otras poses se quedan fijas hasta elegir Reposo.
 2. Pulsa **Activar micrófono** y permite el acceso. En silencio sube el umbral hasta que la boca se cierre; si no abre al hablar, bájalo. El medidor muestra la amplitud local. No se graba ni se envía audio. Apagar libera el dispositivo.
-3. Pulsa **Abrir salida OBS**. En OBS añade *Captura de ventana*, selecciona **Órbita · Captura** y aplica *Filtros → Clave de croma → Verde*. Recorta la barra del navegador si aparece. Deja las dos ventanas abiertas y sin minimizar. Añade el micrófono como audio en OBS una sola vez: la ventana solo aporta imagen.
+3. Pulsa **Abrir salida OBS**. En OBS añade *Captura de ventana* y selecciona **Órbita · Captura**. Con el verde predeterminado aplica *Filtros → Clave de croma → Verde*. Si marcas **Incluir fondo en OBS**, desactiva la clave de croma. Recorta la barra del navegador si aparece. Deja las dos ventanas abiertas y sin minimizar. Añade el micrófono como audio en OBS una sola vez. La ventana solo aporta imagen.
 4. Alternativa sin croma: importa [los cuatro PNG](personajes/luma/png) en [veadotube mini](https://veado.tube/) siguiendo la tabla de la ficha. No cargues el panel de control como fuente de navegador en OBS.
 
 ## Archivos
@@ -64,4 +91,4 @@ La app tiene su propio perfil de navegador: la primera vez volverá a pedir perm
 - [estudio/](estudio/): panel, mando, catálogo y motor de voz compartidos. El aspecto viene de Mi Mundo Nix; piezas y [licencias](estudio/nix/LICENCIAS.txt) en `estudio/nix/`.
 - [herramientas/exportar.ps1](herramientas/exportar.ps1): reconstruye **solo** los cuatro PNG de Luma desde sus dos ilustraciones con FFmpeg. Sobrescribe esos derivados; no se necesita para abrir el estudio.
 
-No hay seguimiento de cámara, rig Live2D ni modelo 3D en esta versión. El archivo vacío preexistente en la raíz no pertenece al motor.
+El directo usa poses PNG. El relieve frontal del taller es independiente. El seguimiento facial necesita un iPhone. No hay rig Live2D ni avatar VRM. El archivo vacío preexistente en la raíz no pertenece al motor.

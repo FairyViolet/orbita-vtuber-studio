@@ -1,6 +1,8 @@
 # Órbita · Inicio y relevo para Claude y Codex
 
-**30/12/2026 · Quinta entrega sobre `ea27af2`, sin commit.** Luma conserva el vestuario clásico. [Iris](../personajes/iris/README.md) usa 41 capas independientes, cuatro estados y un conjunto inicial. El [Taller 3D](../relieve/index.html) edita el relieve frontal, guarda proyectos y puede renderizar en Blender desde el servidor local.
+**30/12/2026 · Séptima entrega.** El directo se ve en 2D o 3D, se conecta con OBS sin croma y puede seguir la cara con un iPhone. Hay copia de todo en la rama local `orbita-obs-3d`.
+
+**30/12/2026 · Sexta entrega sobre `ea27af2`, sin commit.** [Iris · Luz de luna](../personajes/iris-luna/README.md) abre el estudio en Radio lunar. [Iris · Mariposa](../personajes/iris/README.md) conserva sus 41 capas y Luma su vestuario clásico. El [Taller 3D](../relieve/index.html) edita el relieve frontal, guarda proyectos y puede renderizar en Blender desde el servidor local.
 
 **Empieza aquí:** [reglas](../AGENTS.md) → [abrir estudio](../estudio/index.html) → [guía de uso y OBS](../README.md). Para probar sin micrófono, abre el HTML en Chrome o Edge, elige **Reposo**, mantén Espacio y suelta.
 
@@ -44,6 +46,12 @@ La voz usa amplitud RMS, no fonemas. Umbral inicial: 2 %; retención de boca abi
 
 **Incidencia resuelta:** al depender de `requestAnimationFrame`, el análisis dejó de responder en una pestaña oculta. Se pasó a un temporizador de 32 ms y se repitió la prueba con señal sintética en segundo plano. No garantiza esa frecuencia si el navegador limita temporizadores. Repetir esta prueba al cambiar el motor.
 
+**Directo y OBS.** [salida.html](../estudio/salida.html) es la fuente de navegador: recibe el estado por `/api/eventos` y compone al personaje por su cuenta. [volumen.js](../estudio/volumen.js) dibuja el 3D y lo comparten estudio, salida y taller. [directo.js](../estudio/directo.js) guarda la vista elegida. [obs.mjs](../herramientas/obs.mjs) habla con OBS solo en `127.0.0.1` y no guarda la contraseña. El relieve del taller queda en `personajes/<id>/relieve.js`; no lo edites a mano.
+
+**Cara con iPhone.** [seguimiento.mjs](../herramientas/seguimiento.mjs) abre el puerto UDP 49983 solo mientras está activo y descarta lo que no venga de la dirección indicada. Recibe números de gestos, nunca imagen.
+
+**Claude Code.** `.mcp.json` ya da de alta `orbita`; hay que aprobarlo al abrir la carpeta.
+
 ## Pruebas de aceptación
 
 Desde la raíz, para cambios de JavaScript:
@@ -56,6 +64,9 @@ node --check estudio/editor.js
 node --check estudio/conexion.js
 node --check estudio/mando.js
 node --check estudio/capas.js
+node --check estudio/volumen.js
+node --check estudio/directo.js
+node --check estudio/salida.js
 node --check relieve/relieve.js
 node --test herramientas/pruebas.mjs
 ```
@@ -78,7 +89,7 @@ node --test herramientas/pruebas.mjs
 | Ventana propia (Linux, Chrome) | Abre sin barra de navegador y al cerrarla termina el servidor. |
 | Ventana propia (Windows, Edge) | Abre sin barra, con el aspecto completo y el mando conectado en 10 de 10 aperturas; al cerrarla termina el servidor. Se corrigieron el orden de los scripts y el inicio de sesión automático de Edge en este perfil. |
 | Móvil real por wifi y cortafuegos de Windows | **Pendiente.** El wifi del equipo figura como red pública: Iris debe marcarlo como privado si es el de casa. |
-| Doble clic en `Abrir editor.cmd` y estudio en una ventana de Edge | **Pendiente** en Windows. |
+| `Abrir editor.cmd` en Windows | Correcto el 30/12/2026: abre la ventana de Edge y al cerrarla termina el servidor. |
 | Voz física, ruido ambiente y grabación de 30 s en OBS | **Pendiente.** Comprobar labios, parpadeo automático, bordes de croma y ausencia de audio duplicado. |
 
 Las pruebas de navegador fueron puntuales. La suite usa solo Node.js y Edge o Chrome, sin instalar paquetes, y trabaja sobre una copia temporal.
@@ -101,6 +112,14 @@ Añade una entrada cuando cambie el estado del proyecto:
 > **Decisiones o bloqueos:** … · **Siguiente acción:** …
 
 ## Registro
+
+**30/12/2026 · Séptima entrega.** Vista 3D en directo, fuente transparente y conexión con OBS, relieve del taller en directo y seguimiento con iPhone. Correcciones: un archivo dañado ya no bloquea el taller ni pierde la escultura, Espacio pulsa botones al usar el tabulador, nombres de pasos en la pestaña IA, color en navegadores sin filtros de lienzo y botón para borrar renders antiguos.
+
+Pruebas: 15 de Node y los recorridos `probar-capas`, `probar-relieve` (con render OptiX) y [probar-directo](../herramientas/probar-directo.mjs). La conexión se probó con OBS 32.2.2 real en una copia portátil: contraseña errónea y correcta, alta sin duplicados, 2D, habla y 3D, sin cuadros perdidos en 341. **Sin verificar:** iPhone real (se simuló su protocolo), micrófono físico, móvil por wifi, Safari, Kinect y la configuración de OBS de Iris. **Siguiente paso:** conectar el OBS de Iris y grabar 30 segundos con su micrófono.
+
+**30/12/2026 · Sexta entrega.** Se adaptó el retrato estilizado de Iris al directo con tres capas, un conjunto recuperable y cuatro PNG de 1254 × 1254. El catálogo elige la nueva variante al inicio. Radio lunar y Clásico funcionan con todo el catálogo. El motor mantiene la salida verde salvo que se marque **Incluir fondo en OBS**. La posición de la nariz en el taller sigue la ilustración estilizada. [Vista de captura](../personajes/iris-luna/directo.png).
+
+Pasaron la sintaxis, las 12 pruebas de Node y los recorridos de capas y relieve en Edge. [Probar capas](../herramientas/probar-capas.mjs) cubre la apertura local y con servidor, la independencia de ojos y boca, el lunar y los auriculares fijos, Espacio, voz simulada, fin de pista, cambio de fondo en la salida, cambio de personaje y ancho móvil simulado. MCP mostró los cuatro estados sobre claro y oscuro. El siguiente paso es validar micrófono físico y bordes del pelo en OBS con ambas salidas. El acabado 3D corresponde a un retrato frontal PNG.
 
 **30/12/2026 · Quinta entrega.** Pinceles, historial, cámara, iluminación y proyecto `.orbita` en `relieve/`. Render local en [render.mjs](../herramientas/render.mjs) y [render.py](../herramientas/render.py). La aplicación de escritorio mantiene el servidor activo durante el trabajo. No se han ampliado los permisos del mando. Los resultados en `renders/` se excluyen del repositorio.
 
