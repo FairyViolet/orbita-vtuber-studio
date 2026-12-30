@@ -37,6 +37,21 @@ function dibujarPieza(x,p,img,maquillar,ajuste){
   }
   x.restore();
 }
+// Un personaje de cuerpo entero usa un lienzo alto. El encuadre elige qué parte se ve sin cambiar el dibujo.
+const esAlto=(W,H)=>H>W*1.3;
+function encuadrar(v,modo,W,H,w,h){
+  const centro=g=>{const l=(v?.piezas ?? []).filter(p=>p.grupo===g && (g!=='Ojos' || p.estado==='abiertos'));return l.length?[0,1].map(i=>l.reduce((s,p)=>s+(i?p.y:p.x),0)/l.length):null};
+  const ojos=centro('Ojos'), boca=centro('Boca');
+  if(!['medio','busto'].includes(modo) || !esAlto(W,H) || !ojos || !boca || !w || !h) return '';
+  const d=Math.max(H*.015,boca[1]-ojos[1]), y0=Math.max(0,ojos[1]-4.6*d), y1=Math.min(H,boca[1]+(modo==='busto'?5:12)*d);
+  const k0=Math.min(w/W,h/H), k=Math.max(k0,Math.min(h/(y1-y0),w/((modo==='busto'?8:10)*d)));
+  return `translate(${((W/2-ojos[0])*k).toFixed(1)}px,${((H-y1)*k).toFixed(1)}px) scale(${(k/k0).toFixed(4)})`;
+}
+// Mete un dibujo alto en un cuadrado, apoyado abajo. Lo usan la vista 3D y el taller.
+function enCuadrado(c,L=1254){
+  const W=c.naturalWidth ?? c.width, H=c.naturalHeight ?? c.height; if(W===H) return c;
+  const s=lienzo(L,L), k=L/Math.max(W,H); s.getContext('2d').drawImage(c,(L-W*k)/2,L-H*k,W*k,H*k); return s;
+}
 function conjuntoIgual(v,c){
   if(JSON.stringify(v.maquillaje)!==JSON.stringify(c.maquillaje))return false;
   if(!c.piezas) return true;

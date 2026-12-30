@@ -12,7 +12,9 @@ async function montar(v,id,f){
     // El lienzo se muestra tal cual: copiarlo a otro gastaría gráfica mientras se juega.
     nuevo.tela.className='';
     const caja=document.getElementById('actor');
-    nuevo.medir=()=>{const k=Math.min(caja.clientWidth/nuevo.w,caja.clientHeight/nuevo.h), w=Math.round(nuevo.w*k), h=Math.round(nuevo.h*k);Object.assign(nuevo.tela.style,{width:w+'px',height:h+'px',left:Math.round((caja.clientWidth-w)/2)+'px',bottom:0})};
+    nuevo.medir=()=>{const k=Math.min(caja.clientWidth/nuevo.w,caja.clientHeight/nuevo.h), w=Math.round(nuevo.w*k), h=Math.round(nuevo.h*k), z=caja.style.transform && caja.style.transform!=='none'?new DOMMatrix(caja.style.transform).a:1;
+      // Con Medio o Busto la caja se agranda: el lienzo se pinta ya a ese tamaño para que no salga borroso.
+      Object.assign(nuevo.tela.style,{width:w*z+'px',height:h*z+'px',left:Math.round((caja.clientWidth-w*z)/2)+'px',bottom:0,transform:z===1?'':`scale(${1/z})`,transformOrigin:'50% 100%'})};
     nuevo.tela.id='vivo';caja.append(nuevo.tela);
   }catch(e){console.error(e);fallo=f}
   montando=false;

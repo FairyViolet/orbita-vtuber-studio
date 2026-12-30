@@ -11,6 +11,7 @@ Comprobado el 30/12/2026 en los archivos de licencia de cada proyecto.
 | [banana-live2d-player](https://github.com/banana-live2d/banana-live2d-player) 0.18.0, motor del modo Vivo | Misakago y colaboradores de LangCore | [AGPL-3.0](estudio/vivo/AGPL-3.0.txt) | `estudio/vivo/`, `estudio/langcore/` |
 | [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio), revisión `4016a01`, adaptado para cargar los personajes de Órbita | Misakago y colaboradores | [AGPL-3.0](estudio/langcore-app/LICENSE.txt) | `estudio/langcore-app/` |
 | holo-card-3d, dentro de LangCore | Colaboradores de holo-card-3d | MIT | `estudio/langcore-app/` |
+| Ember, Volt, Mint, Silver, Stella, Kuro, Bob y Twin, personajes de [iki](https://github.com/zeikar/iki), revisión `48c11c7`. Ember es también el cuerpo de Iris · Luna anime | Zeikar | [MIT](licencias/MIT-iki.txt) | `personajes/ember/` y las otras siete carpetas, `personajes/luna-anime/` |
 | [React](https://github.com/facebook/react) 19.3.1 | Meta y colaboradores | MIT | `estudio/langcore-app/` |
 | [Lucide](https://github.com/lucide-icons/lucide) 0.577.0, iconos | Eric Fennis y colaboradores | ISC | `estudio/langcore-app/` |
 | [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 | Vanilagy | MPL-2.0 | `estudio/langcore-app/` |
@@ -37,7 +38,7 @@ La ventana de LangCore se reconstruye con [compilar-langcore.mjs](herramientas/c
 
 ## Arte de los personajes
 
-Luma, Iris · Mariposa e Iris · Luz de luna pertenecen al proyecto de Iris. Sus ilustraciones y el fondo Radio lunar se generaron con ImageGen; la procedencia y las instrucciones usadas están en la ficha de cada personaje: [Luma](personajes/luma/README.md), [Mariposa](personajes/iris/README.md) y [Luz de luna](personajes/iris-luna/README.md). Las prendas vectoriales de Luma las dibujó Claude.
+Luma, Iris · Mariposa, Iris · Luz de luna e Iris · Luna anime pertenecen al proyecto de Iris. [Luna anime](personajes/luna-anime/README.md) usa la cara de Luma y el cuerpo de Ember, de Zeikar (MIT), recoloreados; el resto se dibujó con código. Sus ilustraciones y el fondo Radio lunar se generaron con ImageGen; la procedencia y las instrucciones usadas están en la ficha de cada personaje: [Luma](personajes/luma/README.md), [Mariposa](personajes/iris/README.md) y [Luz de luna](personajes/iris-luna/README.md). Las prendas vectoriales de Luma las dibujó Claude.
 
 No se incluye ningún personaje de LangCore ni de lily-live2d.
 

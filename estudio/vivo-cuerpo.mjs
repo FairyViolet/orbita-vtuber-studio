@@ -29,7 +29,7 @@ function preparar(p,img,maquillar,ajuste){
   const clave=[img.src,p.giro ?? 0,filtro(p),maquillar && p.archivo==='capas/'+p.id+'.png' ? JSON.stringify(ajuste) : ''].join('|');
   if(!preparadas.has(clave)) preparadas.set(clave,(async()=>{
     const g=(p.giro ?? 0)*Math.PI/180, w=img.naturalWidth, h=img.naturalHeight, co=Math.abs(Math.cos(g)), se=Math.abs(Math.sin(g)), W=w*co+h*se, H=w*se+h*co;
-    const k=Math.min(1,2048/Math.max(W,H)), c=lienzo(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k))), x=c.getContext('2d',{willReadFrequently:true});
+    const k=Math.min(1,4096/Math.max(W,H)), c=lienzo(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k))), x=c.getContext('2d',{willReadFrequently:true});
     x.translate(c.width/2,c.height/2);x.rotate(g);x.filter=filtro(p);x.drawImage(img,-w*k/2,-h*k/2,w*k,h*k);
     if(maquillar && p.archivo==='capas/'+p.id+'.png'){x.filter='none';x.scale(k,k);maquillar(x,p.id,ajuste)}
     const a=x.getImageData(0,0,c.width,c.height).data; let x0=c.width,y0=c.height,x1=-1,y1=-1;
@@ -97,11 +97,13 @@ export const EXPRESIONES={normal:['Normal',{}],alegre:['Alegría',{ojos:.94,sonr
   picaro:['Picardía',{ojos:.7,sonrisa:.45,ParamBrowLY:.4,ParamBrowRY:-.22,ParamMouthForm:.85,ParamMouthX:.5,ParamAngleZ:-5}]};
 const onda=(t,n)=>Math.sin(t*Math.PI*2*n)*Math.sin(t*Math.PI);
 export const GESTOS={asentir:['Asentir',1300,t=>({ParamAngleY:-15*onda(t,2)})],negar:['Negar',1500,t=>({ParamAngleX:20*onda(t,2.5)})],
-  saludar:['Saludar',1800,t=>({ParamAngleZ:13*onda(t,2),ParamBodyAngleZ:4*onda(t,2),ParamAngleY:5*Math.sin(t*Math.PI)})],
+  saludar:['Saludar',1800,t=>({ParamAngleZ:13*onda(t,2),ParamBodyAngleZ:4*onda(t,2),ParamAngleY:5*Math.sin(t*Math.PI),ParamArmL:Math.sin(t*Math.PI)**.5*(.8+.2*Math.sin(t*28))})],
   reir:['Reír',1700,t=>({ParamAngleY:7*Math.sin(t*Math.PI)+3*onda(t,7),ParamBodyAngleY:4*onda(t,7),ParamEyeLSmile:Math.sin(t*Math.PI),ParamEyeRSmile:Math.sin(t*Math.PI),ParamMouthForm:Math.sin(t*Math.PI),ParamMouthOpenY:Math.sin(t*Math.PI)*(.45+.3*Math.sin(t*44))})],
   'mirar-izquierda':['Mirar a la izquierda',1900,t=>({ParamAngleX:-22*Math.sin(t*Math.PI),ParamEyeBallX:-.7*Math.sin(t*Math.PI)})],
   'mirar-derecha':['Mirar a la derecha',1900,t=>({ParamAngleX:22*Math.sin(t*Math.PI),ParamEyeBallX:.7*Math.sin(t*Math.PI)})],
-  suspirar:['Suspirar',2400,t=>({ParamAngleY:9*Math.sin(t*Math.PI*2),ParamBodyAngleY:4*Math.sin(t*Math.PI*2),ParamMouthOpenY:.25*Math.sin(t*Math.PI)})]};
+  suspirar:['Suspirar',2400,t=>({ParamAngleY:9*Math.sin(t*Math.PI*2),ParamBodyAngleY:4*Math.sin(t*Math.PI*2),ParamMouthOpenY:.25*Math.sin(t*Math.PI)})],
+  'abrir-brazos':['Abrir los brazos',2200,t=>{const k=Math.min(1,Math.sin(t*Math.PI)*1.6);return {ParamArmL:.85*k,ParamArmR:.85*k,ParamAngleY:6*k,ParamBodyAngleY:3*k,ParamMouthForm:.8*k}}],
+  bailar:['Bailar',6400,t=>{const k=Math.min(1,Math.sin(t*Math.PI)*4), s=Math.sin(t*Math.PI*16);return {ParamBodyAngleZ:5*k*s,ParamAngleZ:-8*k*s,ParamBodyPosX:.35*k*s,ParamBodyPosY:.35*k*Math.abs(s),ParamArmL:k*(.4+.4*s),ParamArmR:k*(.4-.4*s),ParamEyeLSmile:.6*k,ParamEyeRSmile:.6*k,ParamMouthForm:.9*k}}]};
 const SUMAN=/Angle[XYZ]$/;   // giros de cabeza y cuerpo: se suman al reposo; lo demás se sustituye
 
 const nadaMas=matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,10 +113,11 @@ export class Actor{
   gesto(id){if(GESTOS[id]) this.gestos.push({id,inicio:performance.now()})}
   calcular(t,dt,{boca:[y,forma]=[0,null],cerrados=false,camara=null,peso=0,raton=null,cabeza=null}={}){
   const {valor}=this;
-  const q={ParamAngleX:0,ParamAngleY:0,ParamAngleZ:0,ParamBodyAngleX:0,ParamBodyAngleY:0,ParamBodyAngleZ:0,ParamEyeBallX:0,ParamEyeBallY:0,ParamMouthForm:.25,ParamMouthOpenY:0,ParamEyeLSmile:0,ParamEyeRSmile:0,ParamBrowLY:0,ParamBrowRY:0,ParamBrowLAngle:0,ParamBrowRAngle:0,ParamCheek:.22,ParamMouthX:0,ParamMouthFunnel:0,ParamMouthPucker:0,ParamEyeLOpen:1,ParamEyeROpen:1};
+  const q={ParamAngleX:0,ParamAngleY:0,ParamAngleZ:0,ParamBodyAngleX:0,ParamBodyAngleY:0,ParamBodyAngleZ:0,ParamEyeBallX:0,ParamEyeBallY:0,ParamMouthForm:.25,ParamMouthOpenY:0,ParamEyeLSmile:0,ParamEyeRSmile:0,ParamBrowLY:0,ParamBrowRY:0,ParamBrowLAngle:0,ParamBrowRAngle:0,ParamCheek:.22,ParamMouthX:0,ParamMouthFunnel:0,ParamMouthPucker:0,ParamEyeLOpen:1,ParamEyeROpen:1,ParamArmL:0,ParamArmR:0,ParamBodyPosX:0,ParamBodyPosY:0};
   const calma=nadaMas.matches?0:1-peso;
   q.ParamAngleX=calma*(3.2*Math.sin(t*.47)+1.6*Math.sin(t*1.13+1));q.ParamAngleY=calma*(1.8*Math.sin(t*.61+2)+1.1*Math.sin(t*1.37));q.ParamAngleZ=calma*(2.2*Math.sin(t*.39+.6));
   q.ParamBodyAngleX=calma*1.6*Math.sin(t*.47-.5);q.ParamBodyAngleZ=calma*1.1*Math.sin(t*.39);
+  q.ParamArmL=calma*(.05+.05*Math.sin(t*.9));q.ParamArmR=calma*(.05+.05*Math.sin(t*.9+.7));
   if(calma && t>this.proximaMira){this.proximaMira=t+1.4+Math.random()*3;this.mira=Math.random()<.5?[0,0]:[Math.random()*.5-.25,Math.random()*.3-.15]}
   q.ParamEyeBallX=calma*this.mira[0];q.ParamEyeBallY=calma*this.mira[1];
   if(raton){q.ParamAngleX+=raton[0]*20;q.ParamAngleY+=raton[1]*15;q.ParamEyeBallX+=raton[0]*.7;q.ParamEyeBallY+=raton[1]*.6;q.ParamBodyAngleX+=raton[0]*5}
@@ -164,6 +167,7 @@ function medirTela(c,w,h){const d=Math.min(2,devicePixelRatio||1);c.style.width=
 function soltarTela(c){if(!c) return;c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();c.remove()}
 export class Cuerpo{
   plano='';
+  finura=1;   // parte de la resolución del dibujo que se pinta: 1 es entera
   constructor(jugador,tela,capas,w,h){Object.assign(this,{jugador,tela,capas,w,h})}
   // Visibilidad, opacidad y estados se cambian sin volver a montar nada.
   sincronizar(v,n){
@@ -176,7 +180,7 @@ export class Cuerpo{
       this.jugador.setPartState(c.id,{visible:!!p.visible && (c.propio || posesCapa[p.estado].includes(n)),opacity:p.opacidad ?? 1});
     }
   }
-  medir(){medirTela(this.tela,this.w,this.h)}
+  medir(){medirTela(this.tela,this.w*this.finura,this.h*this.finura)}
   pintar(valores,dt,t){this.medir();this.jugador.setParams(valores);this.jugador.step(dt,t)}
   soltar(){this.jugador.destroy();soltarTela(this.tela)}
 }

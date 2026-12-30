@@ -2,7 +2,7 @@
 const actor=document.getElementById('actor'), escena=document.getElementById('escena');
 let estado={}, personaje='', vest, leido='', cuadros=[], turno=0, vol, relieve=null, version=0, energia=0, antes=0;
 const plano=lienzo(1254,1254); actor.append(plano);
-const vista=()=>estado.escena ?? {modo:'2d',giro:0,inclinacion:0,movimiento:0,espejo:false,fondo:''};
+const vista=()=>estado.escena ?? {modo:'2d',giro:0,inclinacion:0,movimiento:0,espejo:false,fondo:'',encuadre:'entero'};
 // Si se cierra el estudio, el personaje se queda en reposo con la boca cerrada.
 const cuadroActual=()=>estado.estudio ? estado.cuadro : 0;
 function subir(){if(vol && cuadros.length===4) vol.cargar(cuadros,relieve,personaje)}
@@ -39,6 +39,8 @@ canal.addEventListener('cara',e=>{cara.dato=JSON.parse(e.data)});
 canal.onerror=()=>{cara.dato=null;estado={...estado,estudio:false};pintar()};
 function paso(ms){
   requestAnimationFrame(paso);
+  const base=cuadros[0], marco=base?encuadrar(vest,vista().encuadre,base.width,base.height,actor.clientWidth,actor.clientHeight):'';
+  if(actor.dataset.encuadre!==marco){actor.dataset.encuadre=marco;actor.style.transformOrigin='50% 100%';actor.style.transform=marco}
   const dt=Math.min(.1,(ms-antes)/1000), v=vista(), n=cuadroActual(); antes=ms;
   energia+=((n&1)-energia)*Math.min(1,dt*7);
   const m=seguirCara(v.movimiento?movimiento(ms/1000,energia,v.movimiento):null,dt,v.espejo), tres=v.modo==='3d' && !!vol && cuadros.length===4;

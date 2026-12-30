@@ -36,6 +36,8 @@ test('un SVG se coloca según su viewBox y se puede deshacer', () => {
   assert.equal(JSON.stringify(leer('luma')), antes);
 });
 test('una prenda de torso sustituye a la anterior y encima la superpone', () => {
+  // La ropa que lleve Luma en el estudio no cuenta: la prueba parte siempre de la chaqueta.
+  aplicar('luma', 'usar-conjunto', {conjunto: 'radio-nocturna'});
   assert.ok(!aplicar('luma', 'poner', {prenda: 'camiseta-orbita'}).vestuario.puesto.includes('chaqueta-radio'));
   assert.deepEqual(aplicar('luma', 'poner', {prenda: 'chaqueta-radio', encima: true}).vestuario.puesto, ['camiseta-orbita', 'chaqueta-radio']);
 });
@@ -259,6 +261,22 @@ test('Luz de luna se puede animar y conserva sus conjuntos anteriores',async()=>
   const {faltaPara}=await import('../estudio/vivo-armado.mjs'), v=leer('iris-luna');
   assert.deepEqual(faltaPara(v),[]);
   for(const c of ['luz-de-luna-original','luz-de-luna-editable','luz-de-luna-viva'])for(const p of v.conjuntos[c].piezas)assert.ok(fs.existsSync(path.join(TMP,'personajes/iris-luna',p.archivo)),p.archivo);
+});
+test('los personajes de cuerpo entero tienen brazos, licencia y encuadres',async()=>{
+  const {faltaPara,armar}=await import('../estudio/vivo-armado.mjs'), cajon={};
+  new Function('salida',fs.readFileSync(path.join(TMP,'estudio/compositor.js'),'utf8')+';salida.encuadrar=encuadrar;salida.esAlto=esAlto')(cajon);
+  for(const id of ['luna-anime','ember','volt','mint','silver','stella','kuro','bob','twin']){
+    const v=leer(id), raiz=path.join(TMP,'personajes',id), b=fs.readFileSync(path.join(raiz,'png/reposo.png')), W=b.readUInt32BE(16), H=b.readUInt32BE(20);
+    assert.deepEqual(faltaPara(v),[],id);assert.ok(fs.readdirSync(raiz).some(f=>/^LICENSE/.test(f)),id+' sin licencia');
+    for(const p of v.piezas) assert.ok(fs.existsSync(path.join(raiz,p.archivo)),p.archivo);
+    if(!cajon.esAlto(W,H)) continue;
+    const m=new Map(v.piezas.flatMap(p=>{const c=fs.readFileSync(path.join(raiz,p.archivo));return [[p.id,p.ancho*c.readUInt32BE(20)/c.readUInt32BE(16)],[p.id+':ancho',p.ancho]]}));
+    const partes=armar(v,m,W,H).rig.parts;
+    for(const l of ['arm_L','arm_R']) assert.ok(partes.some(p=>p.id===l && p.role==='arm_limb'),id+' '+l);
+    assert.equal(cajon.encuadrar(v,'entero',W,H,600,600),'');
+    const z=['medio','busto'].map(e=>Number(/scale\(([\d.]+)/.exec(cajon.encuadrar(v,e,W,H,600,600))[1]));
+    assert.ok(z[0]>1.2 && z[1]>z[0],id+' '+z);
+  }
 });
 test('Capas 2D: valida las láminas y numera los archivos',async()=>{
   const {validar}=await import('./render.mjs');

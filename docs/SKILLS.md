@@ -1,5 +1,7 @@
 # Reporte de skills y herramientas · Órbita
 
+**Novena entrega, 30/12/2026.** Ocho personajes de [iki](https://github.com/zeikar/iki) (MIT, revisión `48c11c7`). Las capas se extrajeron con Python, NumPy y OpenCV en una máquina aparte, y con ellas se dibujó Iris · Luna anime. Sin instalaciones ni dependencias nuevas en Órbita.
+
 **Octava entrega, 30/12/2026.** El modo Vivo incluye copias locales de banana-live2d-player 0.18.0 (AGPL-3.0) y MediaPipe tasks-vision 0.10.35 (Apache-2.0), sin instalar paquetes. Se leyó el código antes de usarlo y no hizo peticiones a internet en las pruebas. [Versiones, licencias y reconstrucción](../estudio/vivo/LICENCIAS.md). El modo Vivo solo usa el motor. La aplicación completa de LangCore (`estudio/langcore-app/`, AGPL-3.0) la incluyó Codex como ventana aparte, sin sus personajes.
 
 **Sexta entrega, 30/12/2026.** ImageGen integrado produjo la expresión y el decorado de [Iris · Luz de luna](../personajes/iris-luna/README.md). Se usaron Node y FFmpeg para componer los PNG y convertir el fondo a WebP, y el MCP y el editor de Órbita para las capas y el conjunto. Sin instalaciones ni nuevas dependencias de ejecución.

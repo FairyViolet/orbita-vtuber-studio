@@ -93,7 +93,10 @@ async function preparar(nuevo){
   const mio=++turno, v=await leerVestuario(nuevo).catch(()=>null), faltan=faltaPara(v);
   if(mio!==turno) return false;
   if(!v || faltan.length){id='';throw new Error((personajes[nuevo] ?? 'Este dibujo')+' no tiene las capas necesarias'+(faltan.length?': faltan '+faltan.join(', '):'')+'. Usa Ilustración 2D.')}
-  const c=await montarCuerpo(nuevo,v,1254,1254);
+  const b=await cargarImagen('../personajes/'+nuevo+'/png/reposo.png'), W=b?.naturalWidth ?? 1254, H=b?.naturalHeight ?? 1254, k=1254/Math.max(W,H), dx=(1254-W*k)/2, dy=1254-H*k;
+  // Los personajes de cuerpo entero se encajan en el cuadrado del taller, apoyados abajo.
+  const encajar=p=>({...p,x:p.x*k+dx,y:p.y*k+dy,ancho:p.ancho*k});
+  const c=await montarCuerpo(nuevo,W===1254 && H===1254?v:{...v,piezas:v.piezas.map(encajar),prendas:Object.fromEntries(Object.entries(v.prendas ?? {}).map(([n,p])=>[n,encajar(p)]))},1254,1254);
   if(mio!==turno){c.soltar();return false}
   // Sin respiración: la pose del render es exactamente la que se ve.
   c.jugador.setPhysicsConfig({breathEnabled:false});

@@ -49,6 +49,12 @@ function copiar(destino,origen){
   if(destino.width!==origen.width || destino.height!==origen.height){destino.width=origen.width;destino.height=origen.height}
   const x=destino.getContext('2d');x.clearRect(0,0,destino.width,destino.height);x.drawImage(origen,0,0);
 }
+// Un cuerpo entero mide el triple que la pantalla: se pinta al tamaño en que se ve, más nítido y con menos gasto.
+function finuraDe({w,h}){
+  if(h<=1300 || ventana && !ventana.closed) return 1;
+  const alto=ui('actor').getBoundingClientRect().height*(devicePixelRatio||1);
+  return entre(Math.ceil(alto*1.25/h*10)/10,.2,1);
+}
 // La salida de OBS repite estos valores. Si nadie los escucha, solo se pregunta una vez por segundo.
 let contado=0, oyen=true, contando=false;
 async function contarVivo(v){
@@ -75,7 +81,7 @@ function cuadro(){
     }else pesoCamara=mezcla(pesoCamara,0,1-Math.exp(-4*dt));
     cuerpo.sincronizar(vest,estadoActual());
     const valores=actor.calcular(t,dt,{boca:bocaDe(t),cerrados:blink||(pose&2)||cara.dato?.ojos,cabeza:cara,camara:datosCamara,peso:pesoCamara,raton:ui('seguir-raton').checked?raton:null});
-    cuerpo.pintar(valores,dt,t);contarVivo(valores);
+    cuerpo.finura=finuraDe(cuerpo);cuerpo.pintar(valores,dt,t);contarVivo(valores);
     // Mientras colocas una prenda ves el dibujo quieto, para acertar con el sitio. La salida sigue viva.
     const quieto=editando || !ui('marco').hidden;
     copiar(escenario,quieto && cuadros[estadoActual()] ? cuadros[estadoActual()] : cuerpo.tela);

@@ -1,5 +1,7 @@
 # Órbita · Inicio y relevo para Claude y Codex
 
+**30/12/2026 · Novena entrega.** Cuerpo entero: encuadres Entero, Medio y Busto en el estudio y en OBS, brazos y ropa en el modo Vivo, ocho personajes libres por capas y el primer boceto de [Iris · Luna anime](../personajes/luna-anime/README.md).
+
 **30/12/2026 · Octava entrega.** Personajes animables: **modo Vivo** en el estudio y en OBS, acabado **Capas 2D** para Blender y Luz de luna separada en 31 capas. Reúne también el tocador y la ventana de LangCore que Codex dejó a medias.
 
 **30/12/2026 · Séptima entrega.** El directo se ve en 2D o 3D, se conecta con OBS sin croma y puede seguir la cara con un iPhone. Hay copia de todo en la rama local `orbita-obs-3d`.
@@ -123,7 +125,13 @@ Añade una entrada cuando cambie el estado del proyecto:
 
 ## Registro
 
-**30/12/2026 · Copia en GitHub.** Iris pidió subir el proyecto completo a su cuenta con créditos: repositorio privado `FairyViolet/orbita-vtuber-studio`, con el historial y la octava entrega. Autores y licencias en [CREDITOS.md](../CREDITOS.md). Quedan fuera, por `.gitignore`, `renders/`, `entrada/` y los `historial/` de vestuario. En la copia de GitHub el correo personal del historial se cambió por el privado de GitHub, así que sus commits no tienen los mismos identificadores que los del Git local. **Antes de hacerlo público:** ver la lista final de CREDITOS.md.
+**30/12/2026 · Novena entrega: cuerpo entero.** Iris eligió el estilo de dibujo de Luma con la identidad de Luz de luna, y trabajar primero el sistema de cuerpo entero; los diseños se pulen después. Nada se sube a servicios externos. Referencia de Iris: el [Short de Twyla Wren](https://www.youtube.com/shorts/Pcr-2fB56CE); la autora explica su método, pero no ofrece su personaje ni su programa. [Lily](https://github.com/vivianhaydon/lily-live2d) solo sirve de idea: su licencia no permite modificarla.
+
+Cambios: `compositor.js` (`esAlto`, `encuadrar`, `enCuadrado`), `directo.js`, `salida.js` y `mando.mjs` (encuadre compartido), `vivo-armado.mjs` (los nombres Brazo, Pierna, Falda y Lazo dan su función a cada capa), `vivo-cuerpo.mjs` (brazos, `abrir-brazos`, `bailar`, `finura`), `salida-vivo.js` (OBS pinta al tamaño del encuadre), `volumen.js` y `capas2d.js` (los lienzos altos caben en el cuadrado de 1254). Personajes nuevos: Ember, Volt, Mint, Silver, Stella, Kuro, Bob y Twin, de Zeikar (MIT), leídos como datos de sus archivos `.iki`, sin ejecutar su programa, y `luna-anime`. Se añadió [CREDITOS.md](../CREDITOS.md). La prueba de prendas de torso ya no depende de la ropa que lleve Luma.
+
+Pruebas (Linux, Chromium con gráfica simulada): 21 de 21 en Node y los recorridos `probar-capas`, `probar-directo` y `probar-relieve`; encuadres, gestos, salida transparente, vista 3D, taller y arrastre de una capa en los tres encuadres con Luna anime. **Sin verificar:** PC de Iris con su gráfica, su OBS, Blender con cuerpo entero, cámara, móvil e iPhone. **Límites:** las piernas no se doblan y el vestuario de prendas de Luma no encaja en los cuerpos enteros. **Siguiente paso:** pulir el diseño de Luna anime y unir el trabajo del iPhone de otro hilo.
+
+**30/12/2026 · GitHub.** La octava entrega está en el repositorio privado [orbita-vtuber-studio](https://github.com/FairyViolet/orbita-vtuber-studio). El Git de esta carpeta no está conectado: su historial tiene otros identificadores. No hagas commit aquí sin acordarlo.
 
 **30/12/2026 · Octava entrega: modo Vivo, Capas 2D y Luz de luna animable.** Iris eligió integrar solo el motor de movimiento de [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio). Cambios: `estudio/vivo.js`, `estudio/vivo-armado.mjs`, `estudio/vivo/`, sección en Directo, herramienta `actuar`, `/api/actuar`, tipos de archivo del servidor. También se corrigió que Luma perdiera la cabeza al desmarcar «Mostrar el PNG base».
 

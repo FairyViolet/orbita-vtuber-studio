@@ -56,7 +56,7 @@ const H = [
   {name: 'usar_conjunto', description: 'Viste al personaje con un conjunto guardado.', props: {personaje, conjunto: texto('Identificador del conjunto.')}, req: ['personaje', 'conjunto'], op: 'usar-conjunto'},
   {name: 'exportar_conjunto', description: 'Crea los cuatro PNG del aspecto actual en personajes/<id>/exportados/<nombre>/ para veadotube u otra aplicación.', props: {personaje, nombre: texto('Nombre de la carpeta.')}, req: ['personaje', 'nombre'], fn: async a => ({carpeta: await exportar(a.personaje, a.nombre)})},
   {name: 'actuar', description: 'Mueve en directo al personaje abierto en Órbita, con el modo Vivo encendido: cambia su cara, hace un gesto o dice una frase moviendo la boca. No cambia la ropa ni ningún archivo. La expresión se queda puesta hasta que pidas otra.', req: [],
-    props: {expresion: texto('Cara que se queda puesta.', {enum: EXPRESIONES}), gesto: texto('Movimiento breve.', {enum: GESTOS}), frase: texto('Frase para decir, hasta 400 caracteres. Puede oírse en el directo.'), callar: {type: 'boolean', description: 'Corta la frase actual.'}}, fn: a => enEstudio('/api/actuar', a)},
+    props: {expresion: texto('Cara que se queda puesta.', {enum: EXPRESIONES}), gesto: texto('Movimiento breve. abrir-brazos y bailar lucen con personajes de cuerpo entero.', {enum: GESTOS}), frase: texto('Frase para decir, hasta 400 caracteres. Puede oírse en el directo.'), callar: {type: 'boolean', description: 'Corta la frase actual.'}}, fn: a => enEstudio('/api/actuar', a)},
   {name: 'deshacer', description: 'Vuelve al vestuario anterior al último cambio.', props: {personaje}, req: ['personaje'], op: 'deshacer'},
 ];
 

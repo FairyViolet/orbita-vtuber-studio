@@ -2,7 +2,7 @@
 
 **Claude y Codex:** [inicio y estado del proyecto](docs/INICIO.md) · [reglas compartidas](AGENTS.md) · [reporte de skills](docs/SKILLS.md).
 
-**Autoría y licencias:** [créditos](CREDITOS.md).
+[Créditos y licencias](CREDITOS.md) de todo lo que incluye Órbita.
 
 Prototipo local para probar personajes PNG con voz y parpadeo. No requiere cuenta, servidor ni instalación para reproducirlo; el editor usa Node.js.
 
@@ -50,6 +50,12 @@ Genera una superficie frontal con profundidad estimada para retratos. La [muestr
 3. **Abrir salida OBS** funciona igual que siempre y muestra el movimiento sobre verde.
 4. La ropa, los colores y las capas nuevas se mueven solos con el personaje. Mientras colocas una capa, el dibujo del panel se queda quieto para que aciertes; la salida sigue viva.
 5. Pide a Claude o Codex, en la pestaña IA o desde esta carpeta, algo como «saluda y di hola con cara de sorpresa». **Decir en voz alta** usa una voz en español instalada en Windows; está apagado de inicio, porque OBS puede captar ese sonido.
+
+### Cuerpo entero
+
+Elige **Iris · Luna anime (boceto)**, Ember, Volt, Mint o Silver. Debajo del escenario aparecen **Entero**, **Medio** y **Busto**; la salida de OBS usa el mismo encuadre. Con el modo Vivo se mueven también los brazos, la falda y el lazo, y hay dos gestos nuevos: **Abrir los brazos** y **Bailar**. Las piernas siguen al cuerpo, pero todavía no caminan ni se doblan.
+
+Para preparar otro personaje, separa los brazos en capas llamadas «Brazo izquierdo» y «Brazo derecho» (grupo Cuerpo), y la falda y el lazo en capas «Falda» y «Lazo» (grupo Ropa). El lienzo debe ser bastante más alto que ancho.
 
 Un personaje necesita cara, ojos abiertos y cerrados y boca abierta y cerrada en capas separadas. Luma es un dibujo de una pieza y sigue en el modo de siempre. El motor es de terceros: lee sus [licencias](estudio/vivo/LICENCIAS.md) antes de publicar Órbita.
 

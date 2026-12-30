@@ -133,7 +133,7 @@ document.addEventListener('vestuario',dibujarPanel);
 // Marco para mover y cambiar el tamaño de la prenda con el ratón o el dedo.
 function medida(){
   const r=ui('actor').getBoundingClientRect(), e=ui('escena').getBoundingClientRect();
-  const W=escenario?.width||1254, H=escenario?.height||1254, k=Math.min(r.width/W,r.height/H);
+  const W=cuadros[0]?.width||1254, H=cuadros[0]?.height||1254, k=Math.min(r.width/W,r.height/H);
   return {k,x0:r.left-e.left+(r.width-W*k)/2,y0:r.top-e.top+r.height-H*k};
 }
 function piezaMarco(){
@@ -150,6 +150,7 @@ async function colocarMarco(){
   Object.assign(ui('marco').style,{left:x0+p.x*k-w/2+'px',top:y0+p.y*k-h/2+'px',width:w+'px',height:h+'px',transform:`rotate(${p.giro??0}deg)`});
 }
 window.addEventListener('resize',colocarMarco);
+document.addEventListener('encuadre',()=>colocarMarco());
 ui('marco').onpointerdown=e=>{
   const id=elegida, p=piezaMarco(), {k}=medida(), tamano=e.target.tagName==='I';
   if(!p) return;

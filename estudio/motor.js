@@ -38,7 +38,9 @@ function prepararSalida(){
   doc.body.style='margin:0;overflow:hidden';
   salida=doc.createElement('canvas');
   salida.style='position:absolute;bottom:0;width:100%;object-fit:contain;object-position:bottom';
-  doc.body.replaceChildren(salida);
+  const caja=doc.createElement('div');
+  caja.style='position:absolute;inset:0'; caja.append(salida);
+  doc.body.replaceChildren(caja);
   aplicarFondo();
 }
 // Recalcula los cuatro estados con la ropa actual. Si llega otro cambio antes de terminar, gana el último.
@@ -48,7 +50,8 @@ async function recomponer(){
   cuadros=r.cuadros;
   botones.forEach((b,i)=>{
     const m=b.querySelector('canvas').getContext('2d');
-    m.clearRect(0,0,120,120); m.drawImage(cuadros[i],0,0,120,120);
+    const c=cuadros[i], lado=esAlto(c.width,c.height)?c.width*.44:Math.min(c.width,c.height);
+    m.clearRect(0,0,120,120); m.drawImage(c,(c.width-lado)/2,0,lado,lado,0,0,120,120);
   });
   if(r.fallos.length) ui('aviso').textContent='Falta o no se puede abrir: '+r.fallos.join(', ');
   pintar();

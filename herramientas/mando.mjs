@@ -22,7 +22,7 @@ export function eventos(req, res, esEstudio, esSalida = false) {
 }
 const entre = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 // Cómo se ve el directo: OBS repite la vista 2D o 3D elegida en el estudio.
-const vista = (e = {}) => ({modo: e.modo === '3d' ? '3d' : '2d', giro: entre(e.giro, -30, 30), inclinacion: entre(e.inclinacion, -18, 18), movimiento: entre(e.movimiento, 0, 100), espejo: e.espejo === true, fondo: /^[a-z-]{1,30}$/.test(e.fondo) ? e.fondo : ''});
+const vista = (e = {}) => ({modo: e.modo === '3d' ? '3d' : '2d', giro: entre(e.giro, -30, 30), inclinacion: entre(e.inclinacion, -18, 18), movimiento: entre(e.movimiento, 0, 100), espejo: e.espejo === true, encuadre: ['medio', 'busto'].includes(e.encuadre) ? e.encuadre : 'entero', fondo: /^[a-z-]{1,30}$/.test(e.fondo) ? e.fondo : ''});
 // El gesto del iPhone va como evento aparte para no mezclarlo con el estado.
 export function emitirCara(c) { for (const g of [estudios, mandos]) for (const r of g) r.write(`event: cara\ndata: ${JSON.stringify(c)}\n\n`); }
 // Los valores del modo Vivo van solo a la salida de OBS, unas 30 veces por segundo.
@@ -47,7 +47,7 @@ export function ordenar({op, valor}) {
 
 // Actuación en el modo Vivo. Solo llega desde este PC: la puerta del móvil no la ofrece.
 export const EXPRESIONES = ['normal', 'alegre', 'pensativo', 'guino', 'dormido', 'timido', 'sorpresa', 'picaro'];
-export const GESTOS = ['asentir', 'negar', 'saludar', 'reir', 'mirar-izquierda', 'mirar-derecha', 'suspirar'];
+export const GESTOS = ['asentir', 'negar', 'saludar', 'reir', 'mirar-izquierda', 'mirar-derecha', 'suspirar', 'abrir-brazos', 'bailar'];
 export function actuar({expresion, gesto, frase, callar}) {
   if (!estudios.size) throw new Error('Órbita no está abierta. Pide a la persona que abra Abrir editor.cmd.');
   if (!estado.vivo) throw new Error('El modo Vivo está apagado. Pide a la persona que lo encienda en Directo con un personaje separado en capas.');

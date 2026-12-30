@@ -1,4 +1,6 @@
-const personajes = {"iris-luna": "Iris · Luz de luna", iris: "Iris · Mariposa", luma: "Luma"};
+const personajes = {"iris-luna": "Iris · Luz de luna", iris: "Iris · Mariposa", luma: "Luma",
+  "luna-anime": "Iris · Luna anime (boceto)",
+  ember: "Ember · cuerpo entero", volt: "Volt · cuerpo entero", mint: "Mint · cuerpo entero", silver: "Silver · cuerpo entero", stella: "Stella", kuro: "Kuro", bob: "Bob", twin: "Twin"};
 // Coordenadas en píxeles para el adaptador opcional de LangCore.
 globalThis.anclasOrbita={
   'iris-luna':{cabeza:[644,706],cuello:[658,811],ojoL:[707,444],ojoR:[532,473],boca:[635,627],corte:566,

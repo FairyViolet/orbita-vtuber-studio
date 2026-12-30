@@ -117,7 +117,7 @@ void main(){
   c.addEventListener('webglcontextrestored',()=>{preparar();if(datos) subir()});
   const rad=v=>v*Math.PI/180;
   return {lienzo:c,
-    cargar(cuadros,relieve,id){datos={cuadros,z:relieve && alturasDe(relieve) || alturasBase(cuadros[0],id),luz:{...LUZ_INICIAL,...relieve}};subir()},
+    cargar(originales,relieve,id){const cuadros=originales.map(c=>enCuadrado(c));datos={cuadros,z:relieve && alturasDe(relieve) || alturasBase(cuadros[0],id),luz:{...LUZ_INICIAL,...relieve}};subir()},
     dibujar(estado,{giro=0,inclinacion=0,alza=0}={}){
       if(!datos || gl.isContextLost()) return;
       const l=datos.luz, [clave,perfil]=PALETAS[l.estilo] ?? PALETAS.estudio;

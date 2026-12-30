@@ -6,6 +6,7 @@ const NOMBRES={
   Ojos:[[/escler|blanco/,'eye_sclera'],[/pupila/,'eye_pupil'],[/iris/,'eye_iris'],[/brillo|reflejo/,'eye_highlight_main'],[/pestan/,'eye_lashes_upper'],[/parpado|cerrad/,'eye_closed']],
   Boca:[[/interior|cavidad/,'mouth_cavity'],[/lengua/,'mouth_tongue'],[/diente/,'mouth_teeth']],
 };
+const CUERPO=[[/^brazo/,'arm_limb'],[/^pierna|^zapato/,'lower_body'],[/^falda/,'cloth_sway'],[/^lazo/,'ribbon']];
 const MALLA={face_base:[20,20],hair_bangs:[14,12],hair_side:[10,14],back_hair_warp:[16,14],body_inner:[16,36],eye_lashes_upper:[24,10],eye_iris:[6,6],eye_pupil:[4,4],mouth_cavity:[12,8],mouth_closed:[12,6]};
 const IDS={eye_sclera:'sclera',eye_pupil:'pupil',eye_iris:'iris',eye_highlight_main:'highlight_main',eye_lashes_upper:'lashes_upper',eye_closed:'closed',eye_generic:'extra'};
 export const media=lista=>[0,1].map(i=>lista.reduce((s,p)=>s+[p.x,p.y][i],0)/lista.length);
@@ -21,6 +22,8 @@ function funcionDe(p,ref){
   if(p.grupo==='Ojos') return ['cerrados','parpadeo','ambos'].includes(p.estado)?'eye_closed':'eye_generic';
   if(p.grupo==='Boca') return ['silencio','reposo'].includes(p.estado)?'mouth_closed':['hablando','habla'].includes(p.estado)?'mouth_cavity':'mouth_generic';
   if(p.grupo==='Cejas') return 'brow';
+  // Partes de los personajes de cuerpo entero.
+  if(['Cuerpo','Ropa'].includes(p.grupo)) for(const [r,rol] of CUERPO) if(r.test(n)) return rol;
   if(p.grupo==='Rostro') return p===ref.cara?'face_base':/nariz/.test(n)?'nose':'face_extra';
   if(p.grupo==='Maquillaje') return 'face_extra';
   if(p.grupo==='Cabello') return p.plano==='fondo'?'back_hair_warp':Math.abs(p.x-ref.ojos[0])>ref.d*.7?'hair_side':'hair_bangs';
@@ -42,13 +45,13 @@ export function armar(v,medidas,W=1254,H=1254,zonas={detras:['detras'],medio:['t
   plano('fondo');vestir(zonas.detras);plano('cuerpo');vestir(zonas.medio);plano('rostro');vestir(zonas.frente);plano('frente');
   const usados=new Set(), capas=[];
   const parts=orden.map(({p,rol},z)=>{
-    const ojo=rol.startsWith('eye_'), par=ojo || rol==='brow' || rol==='hair_side', s=par?lado(p):undefined;
-    const base=ojo?`eye_${s}_${IDS[rol]}`:rol==='back_hair_warp'?'back_hair':rol==='brow'||rol==='hair_side'?`${rol}_${s}`:['prop_head','body_generic','face_extra','mouth_generic'].includes(rol)?rol+'_x'+z:rol;
+    const ojo=rol.startsWith('eye_'), par=ojo || ['brow','hair_side','arm_limb'].includes(rol), s=par?lado(p):undefined;
+    const base=ojo?`eye_${s}_${IDS[rol]}`:rol==='back_hair_warp'?'back_hair':rol==='arm_limb'?`arm_${s}`:rol==='brow'||rol==='hair_side'?`${rol}_${s}`:['prop_head','body_generic','face_extra','mouth_generic','lower_body','cloth_sway','ribbon'].includes(rol)?rol+'_x'+z:rol;
     let id=base, n=2; while(usados.has(id)) id=base+'_'+n++;
     usados.add(id);
     const alto=medidas.get(p.id), ancho=medidas.get(p.id+':ancho') ?? p.ancho;
-    const grupo=rol.includes('hair')?'hair':/^(eye|mouth|nose|brow|face_extra)/.test(rol)?'face':rol==='face_base'?'head':rol.startsWith('body')?'body':'accessory';
-    const pivot=ojo?(s==='L'?L:R):rol.startsWith('mouth')?boca:rol==='hair_side'?[ojos[0]+(s==='L'?1:-1)*1.28*d,ojos[1]-.78*d]:grupo==='hair'?giros.hair:grupo==='body'?giros.body:grupo==='face'?[p.x,p.y]:cabeza;
+    const grupo=rol.includes('hair')?'hair':/^(eye|mouth|nose|brow|face_extra)/.test(rol)?'face':rol==='face_base'?'head':/^(body|arm|lower|cloth|ribbon)/.test(rol)?'body':'accessory';
+    const pivot=ojo?(s==='L'?L:R):rol.startsWith('mouth')?boca:rol==='hair_side'?[ojos[0]+(s==='L'?1:-1)*1.28*d,ojos[1]-.78*d]:grupo==='hair'?giros.hair:rol==='arm_limb'?[p.x-(s==='L'?1:-1)*ancho*.3,p.y-alto*.46]:grupo==='body'?giros.body:grupo==='face'?[p.x,p.y]:cabeza;
     const m=MALLA[rol] ?? [ancho,alto].map(q=>entre(Math.round(q/45),2,16));
     const deAjuste=['eye_iris','eye_pupil','eye_highlight_main'].includes(rol)?`eye_${s}_sclera`:['mouth_tongue','mouth_teeth'].includes(rol)?'mouth_cavity':null;
     capas.push({id,pieza:p,propio:ojo&&rol!=='eye_generic' || /^mouth_(closed|cavity|teeth|tongue)$/.test(rol)});
@@ -56,5 +59,5 @@ export function armar(v,medidas,W=1254,H=1254,zonas={detras:['detras'],medio:['t
       bounds:{x:Math.round(p.x-ancho/2),y:Math.round(p.y-alto/2),w:Math.max(1,Math.round(ancho)),h:Math.max(1,Math.round(alto))},visible:p.visible,opacity:p.opacidad ?? 1};
   });
   for(const p of parts){if(p.recorte && usados.has(p.recorte)) p.clipBy=p.recorte;delete p.recorte}
-  return {capas,rig:{schema:2,modelName:'orbita',version:'1',canvasWidth:W,canvasHeight:H,headPivot:cabeza,neckPivot:ref.cuello,eyeLCenter:L,eyeRCenter:R,mouthCenter:boca,bust:false,parts}};
+  return {capas,rig:{schema:2,modelName:'orbita',version:'1',canvasWidth:W,canvasHeight:H,headPivot:cabeza,neckPivot:ref.cuello,eyeLCenter:L,eyeRCenter:R,mouthCenter:boca,bust:false,armSwing:{in:.22,out:.8},parts}};
 }
