@@ -1,6 +1,6 @@
 const ui = id => document.getElementById(id);
 const nombres = ['Reposo','Habla','Parpadeo','Habla + ojos cerrados'];
-let pose=0, tecla=false, remoto=false, voz=false, blink=false, ventana, audio, flujo, frame;
+let pose=0, tecla=false, remoto=false, voz=false, nivelVoz=0, blink=false, ventana, audio, flujo, frame;
 let cuadros=[], botones=[], salida, escenario;
 let vest=null, vestLeido='', turno=0;
 const estadoActual=()=>(voz || tecla || remoto || cara.dato?.boca || (pose & 1) ? 1 : 0) + (blink || cara.dato?.ojos || (pose & 2) ? 2 : 0);
@@ -10,7 +10,7 @@ function pintar(){
   ui('estado').textContent=nombres[n];
   document.dispatchEvent(new Event('pintado'));
   const cuadro=cuadros[n];
-  if(!cuadro) return;
+  if(!cuadro || globalThis.vivo?.pinta) return; // el modo Vivo dibuja por su cuenta
   for(const c of [escenario, ventana && !ventana.closed ? salida : null]) if(c){
     if(c.width!==cuadro.width || c.height!==cuadro.height){c.width=cuadro.width;c.height=cuadro.height}
     const x=c.getContext('2d');
@@ -124,7 +124,7 @@ ui('umbral').oninput=()=>ui('valor').textContent=ui('umbral').value+' %';
 function detener(){
   clearTimeout(frame);
   flujo?.getTracks().forEach(t=>t.stop());
-  audio?.close(); audio=flujo=null; voz=false;
+  audio?.close(); audio=flujo=null; voz=false; nivelVoz=0;
   ui('nivel').value=0; ui('mic').textContent='Activar micrófono';
   ui('aviso').textContent='Micrófono apagado. Usa la barra espaciadora.';
   pintar();
@@ -147,7 +147,7 @@ ui('mic').onclick=async()=>{
     function medir(){
       analizador.getFloatTimeDomainData(datos);
       const rms=Math.sqrt(datos.reduce((s,x)=>s+x*x,0)/datos.length);
-      ui('nivel').value=rms;
+      ui('nivel').value=nivelVoz=rms;
       if(rms>Number(ui('umbral').value)/100) hasta=performance.now()+140;
       const activa=performance.now()<hasta;
       if(activa!==voz){voz=activa;pintar()}

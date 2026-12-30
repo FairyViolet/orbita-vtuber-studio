@@ -2,9 +2,15 @@
 
 **Claude y Codex:** [inicio y estado del proyecto](docs/INICIO.md) · [reglas compartidas](AGENTS.md) · [reporte de skills](docs/SKILLS.md).
 
+**Autoría y licencias:** [créditos](CREDITOS.md).
+
 Prototipo local para probar personajes PNG con voz y parpadeo. No requiere cuenta, servidor ni instalación para reproducirlo; el editor usa Node.js.
 
 [**Abrir el estudio**](estudio/index.html) · [Plan de producción](docs/sistema.md) · [Ficha de Luma](personajes/luma/README.md)
+
+## Blender en 2D
+
+En **Capas → Abrir relieve 3D**, el acabado **Capas 2D** posa al personaje con la cara, la mirada, el giro, la boca, el contorno y las sombras que elijas. **Generar PNG y .blend con GPU** guarda la imagen y una escena donde cada grupo es una lámina separada. **Ilustración 2D** y **Volumen 3D** siguen disponibles. Capas 2D necesita un personaje separado en capas: Mariposa y Luz de luna lo están, Luma no.
 
 ## Iris · Luz de luna y Radio lunar
 
@@ -16,7 +22,7 @@ Debajo del retrato puedes elegir **Radio lunar** o **Clásico** para cualquier p
 
 ## Iris y el editor de capas
 
-Abre [Abrir editor.cmd](Abrir%20editor.cmd), elige **Iris · Mariposa** y pulsa **Capas** para editar sus 41 piezas. **Iris · Luz de luna** tiene tres capas y Luma conserva su vestuario. Si Órbita ya estaba abierta con la versión anterior, ciérrala y ábrela de nuevo.
+Abre [Abrir editor.cmd](Abrir%20editor.cmd), elige **Iris · Mariposa** y pulsa **Capas** para editar sus 41 piezas. **Iris · Luz de luna** tiene 31 y también puede moverse en modo Vivo. Luma conserva su vestuario. Si Órbita ya estaba abierta con la versión anterior, ciérrala y ábrela de nuevo.
 
 - **Subir capas** admite uno o varios PNG transparentes o SVG con viewBox. Cada archivo crea una pieza. Elige grupo, posición respecto a la ropa y cuándo se ve. Para importar una pieza ya alineada conserva el lienzo completo de 1254 × 1254. Anota autoría y permiso.
 - El círculo alterna la visibilidad. Selecciona la miniatura y baja hasta los ajustes. Puedes mover el marco y tirar de la esquina, usar los campos numéricos, cambiar el color, girar, reemplazar el dibujo o reordenarlo con las flechas. Al cruzar de plano, la pieza adopta el plano de su vecina.
@@ -36,6 +42,16 @@ Abre [Abrir editor.cmd](Abrir%20editor.cmd), elige **Iris · Mariposa** y pulsa 
 También puedes abrir [el taller por separado](relieve/index.html) y cargar un PNG o proyecto desde el equipo. Necesita WebGL 2. La exportación rápida PNG y GLB funciona sin servidor ni Blender. Para el render de Cycles hace falta la app local, una gráfica NVIDIA compatible y Blender instalado. Si está en otra ruta, configura la variable de entorno `ORBITA_BLENDER` con la ruta al ejecutable. Los ajustes se aplican al proceso temporal. No se guardan en las preferencias de Blender.
 
 Genera una superficie frontal con profundidad estimada para retratos. La [muestra GLB](relieve/iris-relieve.glb) se puede abrir en Blender. El [PNG de ejemplo](relieve/iris-relieve.png) incluye la cámara y la luz. La [ilustración estilizada](relieve/iris-estilizada.png) fue generada aparte con ImageGen y no cambia automáticamente al editar las capas. No hay cuerpo completo, vista posterior ni rig VRM.
+
+## Modo Vivo: movimiento, voz y cámara
+
+1. Abre **Abrir editor.cmd**, elige **Iris · Mariposa** y pulsa **Directo → Encender modo Vivo**. Mueve la cabeza, el pelo, los ojos y la boca por su cuenta. Si Órbita ya estaba abierta, ciérrala y ábrela de nuevo.
+2. Usa las caras y los gestos. Con el micrófono activado, la boca se abre según el volumen. **Encender cámara** hace que siga tu cabeza, tus ojos y tu boca; mira al frente y pulsa **Centrar**. La imagen se procesa en este PC: no se muestra, no se graba ni se envía.
+3. **Abrir salida OBS** funciona igual que siempre y muestra el movimiento sobre verde.
+4. La ropa, los colores y las capas nuevas se mueven solos con el personaje. Mientras colocas una capa, el dibujo del panel se queda quieto para que aciertes; la salida sigue viva.
+5. Pide a Claude o Codex, en la pestaña IA o desde esta carpeta, algo como «saluda y di hola con cara de sorpresa». **Decir en voz alta** usa una voz en español instalada en Windows; está apagado de inicio, porque OBS puede captar ese sonido.
+
+Un personaje necesita cara, ojos abiertos y cerrados y boca abierta y cerrada en capas separadas. Luma es un dibujo de una pieza y sigue en el modo de siempre. El motor es de terceros: lee sus [licencias](estudio/vivo/LICENCIAS.md) antes de publicar Órbita.
 
 ## Cambiar la ropa y editar
 
@@ -91,4 +107,4 @@ No está integrado en Órbita. El complemento `obs-kinect` puede usarlo en OBS c
 - [estudio/](estudio/): panel, mando, catálogo y motor de voz compartidos. El aspecto viene de Mi Mundo Nix; piezas y [licencias](estudio/nix/LICENCIAS.txt) en `estudio/nix/`.
 - [herramientas/exportar.ps1](herramientas/exportar.ps1): reconstruye **solo** los cuatro PNG de Luma desde sus dos ilustraciones con FFmpeg. Sobrescribe esos derivados; no se necesita para abrir el estudio.
 
-El directo usa poses PNG. El relieve frontal del taller es independiente. El seguimiento facial necesita un iPhone. No hay rig Live2D ni avatar VRM. El archivo vacío preexistente en la raíz no pertenece al motor.
+El directo usa poses PNG o el modo Vivo, que anima las capas con un motor de terceros y puede seguir la cámara o un iPhone. El relieve frontal del taller es independiente. No abre archivos `.moc3` de Live2D ni hay avatar VRM. El archivo vacío preexistente en la raíz no pertenece al motor.

@@ -16,7 +16,13 @@
       }
     }
   },
-  "aspecto": {},
+  "aspecto": {
+    "pelo": {
+      "saturacion": 1.98,
+      "tono": -71,
+      "brillo": 1.37
+    }
+  },
   "prendas": {
     "chaqueta-radio": {
       "nombre": "Chaqueta de radio",
@@ -83,7 +89,8 @@
     }
   },
   "puesto": [
-    "chaqueta-radio"
+    "sudadera-lunar",
+    "orejas-gato"
   ],
   "conjuntos": {
     "radio-nocturna": {
@@ -110,5 +117,6 @@
       ],
       "aspecto": {}
     }
-  }
+  },
+  "ocultarBase": false
 };

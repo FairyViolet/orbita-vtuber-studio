@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {RAIZ} from './vestuario.mjs';
-const TIPOS = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+const TIPOS = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.task': 'application/octet-stream', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
 
 export const json = (res, codigo, dato) => { res.writeHead(codigo, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(dato)); };
 export function esLocal(req, puerto) {
@@ -10,8 +10,12 @@ export function esLocal(req, puerto) {
 }
 export function servirArchivo(req, res) {
   let ruta; try { ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { ruta = ''; }
-  const f = path.join(RAIZ, path.normalize(ruta)), partes = path.relative(RAIZ, f).split(path.sep), tipo = TIPOS[path.extname(f).toLowerCase()];
-  const relieve = partes.length===2 && partes[0]==='relieve' && ['index.html','relieve.js','iris-estilizada.png'].includes(partes[1]);
+  // Los únicos binarios adicionales son los modelos y módulos locales de MediaPipe.
+  const media=/^\/estudio\/(?:langcore-app\/)?mediapipe\/(face_landmarker\.task|wasm\/vision_wasm_(?:nosimd_)?internal\.(?:js|wasm))$/.exec(ruta);
+  if(media) ruta='/estudio/langcore-app/mediapipe/'+media[1];
+  const f = path.join(RAIZ, path.normalize(ruta)), partes = path.relative(RAIZ, f).split(path.sep);
+  const tipo = TIPOS[path.extname(f).toLowerCase()] ?? (media && (ruta.endsWith('.wasm')?'application/wasm':'application/octet-stream'));
+  const relieve = partes.length===2 && partes[0]==='relieve' && ['index.html','relieve.js','capas2d.js','iris-estilizada.png'].includes(partes[1]);
   const permitido = tipo && !partes.some(p => p.startsWith('.')) && (relieve || partes[0] === 'estudio' || (partes[0] === 'personajes' && ['png', 'capas', 'ropa', 'vestuario.js', 'relieve.js'].includes(partes[2])));
   fs.readFile(permitido ? f : '', (e, datos) => {
     if (e) { res.writeHead(404).end('No encontrado'); return; }

@@ -28,6 +28,11 @@ try{
    gl.readPixels(500,530,240,240,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
    return pixels.reduce((s,v)=>s+v,0);
  });
+ await tab.click('[data-acabado="2d"]');
+ const tinta=await firma();
+ await tab.click('[data-acabado="3d"]');
+ assert.notEqual(tinta,await firma());
+ await tab.locator('#giro').fill('-12');
  const previa=await firma();
  await tab.click('[data-modo=elevar]');
  const area=await tab.locator('#lienzo').boundingBox();
@@ -43,6 +48,9 @@ try{
  await tab.click('[data-estilo=luna]');assert.notEqual(await firma(),previa);
  await tab.click('[data-estilo=estudio]');
  if(process.env.ORBITA_PRUEBA_GPU==='1'){
+   await tab.click('[data-acabado="2d"]');
+   await tab.locator('#giro').fill('0');
+   assert.equal(await firma(),tinta);
    await tab.click('#render');
    await tab.waitForSelector('#render:visible',{timeout:240000});
    const estado=await tab.innerText('#estadoGPU');
@@ -71,6 +79,7 @@ try{
  }
  await tab.selectOption('#fuente','ilustracion');await listo();
  if(process.env.ORBITA_PRUEBA_GPU==='2'){
+   await tab.click('[data-acabado="3d"]');
    await tab.selectOption('#lado','4096');await tab.selectOption('#muestras','64');
    await tab.click('[data-estilo=luna]');
    await tab.locator('#giro').fill('5');

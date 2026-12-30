@@ -30,11 +30,13 @@ precision highp float;
 in vec2 tex;
 in vec3 N;
 uniform sampler2D dibujo;
+uniform bool ilustracion;
 uniform float luz,potencia,borde,suavidad;
 uniform vec3 clave,perfil;
 out vec4 color;
 void main(){
   vec4 rgba=texture(dibujo,tex);
+  if(ilustracion){color=vec4(rgba.rgb*rgba.a,rgba.a);return;}
   if(rgba.a<.035) discard;
   vec3 n=normalize(N), l=normalize(vec3(sin(luz),.45,.52+cos(luz)));
   float dif=max(dot(n,l),0.);
@@ -51,16 +53,17 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 const buffers=[0,1,2,3].map(()=>gl.createBuffer());
 let modelo,fuente,turno=0,nombre='retrato',clave='';
-let modo='girar',estilo='estudio',disponible=false,trabajo=null;
+let acabado='2d',modo='girar',estilo='estudio',disponible=false,trabajo=null;
 const antes=[],despues=[],historia=new Map();
 const campos=['prof','giro','inclinacion','zoom','luz','potencia','borde','suavidad'];
 const paletas={estudio:[[1,.96,.92],[.8,.64,1]],luna:[[.72,.82,1],[.35,.83,1]],atardecer:[[1,.75,.59],[1,.36,.55]]};
 const valor=k=>Number($(k).value);
-const uniformes=Object.fromEntries(['alto','giro','inclinacion','zoom','luz','potencia','borde','suavidad','clave','perfil'].map(k=>[k,gl.getUniformLocation(programa,k)]));
+const uniformes=Object.fromEntries(['ilustracion','alto','giro','inclinacion','zoom','luz','potencia','borde','suavidad','clave','perfil'].map(k=>[k,gl.getUniformLocation(programa,k)]));
 const rad=v=>v*Math.PI/180;
 function dibujar(){
   for(const k of [...campos,'radio','fuerza']) $(k+'-v').textContent=$(k).value+(['giro','luz','inclinacion'].includes(k)?'°':' %');
   if(!modelo)return;
+  gl.uniform1i(uniformes.ilustracion,acabado==='2d');
   gl.uniform1f(uniformes.alto,valor('prof')/100);
   for(const k of ['giro','luz','inclinacion'])gl.uniform1f(uniformes[k],rad(valor(k)));
   for(const k of ['zoom','potencia','borde','suavidad'])gl.uniform1f(uniformes[k],valor(k)/100);
@@ -128,7 +131,7 @@ async function cargar(archivo,proyecto){
     antes.length=despues.length=0;
     if(proyecto){
       for(let i=0;i<lado*lado;i++)m.pos[3*i+2]=proyecto.z[i];
-      normales(m);estilo=proyecto.estilo;
+      normales(m);estilo=proyecto.estilo;seleccionarAcabado(proyecto.acabado??'3d');
       for(const k of [...campos,'lado','muestras'])$(k).value=proyecto[k];
       for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.estilo===estilo);
     }else if(previa){
@@ -136,7 +139,7 @@ async function cargar(archivo,proyecto){
       antes.push(...previa.antes);despues.push(...previa.despues);normales(m);
     }else if(z){
       for(let i=0;i<z.length;i++)m.pos[3*i+2]=z[i];
-      normales(m);estilo=guardado.estilo;
+      normales(m);estilo=guardado.estilo;if(acabado!=='capas')seleccionarAcabado(guardado.acabado??'3d');
       for(const k of ['prof','luz','potencia','borde','suavidad'])$(k).value=guardado[k];
       for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.estilo===estilo);
     }
@@ -154,6 +157,7 @@ async function cargar(archivo,proyecto){
     $('origen').textContent=nombre+' · '+(m.ind.length/3).toLocaleString('es')+' triángulos';
     dibujar();elegirModo(modo);
     activar(true);
+    abrirCapas(true);
   }catch(e){
     if(t!==turno)return;
     // El retrato anterior sigue abierto: se puede guardar y continuar.
@@ -191,7 +195,9 @@ function bajar(blob,ext){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre+'-relieve.'+ext;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-$('png').onclick=()=>{dibujar();visor.toBlob(b=>bajar(b,'png'))};
+$('png').onclick=async()=>{
+  if(acabado==='capas')return bajar(await capas2d.png(),'png');
+  dibujar();visor.toBlob(b=>bajar(b,'png'))};
 $('glb').onclick=async()=>bajar(await exportar(),'glb');
 function serializar(){
   const alturas=new Float32Array(lado*lado);
@@ -200,7 +206,7 @@ function serializar(){
   let bytes='';
   const b=new Uint8Array(alturas.buffer);
   for(let i=0;i<b.length;i+=8192)bytes+=String.fromCharCode(...b.subarray(i,i+8192));
-  return {...datos,version:1,estilo,png:fuente.toDataURL().split(',')[1],alturas:btoa(bytes)};
+  return {...datos,version:1,estilo,acabado:acabado==='capas'?'2d':acabado,png:fuente.toDataURL().split(',')[1],alturas:btoa(bytes)};
 }
 $('proyecto').onclick=()=>bajar(new Blob([JSON.stringify(serializar())],{type:'application/octet-stream'}),'orbita');
 $('directo').onclick=async()=>{
@@ -220,7 +226,7 @@ $('archivo').onchange=async e=>{
   try{
     if(f.size>16000000)throw Error();
     const p=JSON.parse(await f.text());
-    if(p.version!==1 || !Object.hasOwn(paletas,p.estilo) || !p.png.startsWith('iVBORw0KGgo'))throw Error();
+    if(!['2d','3d'].includes(p.acabado??'3d') || p.version!==1 || !Object.hasOwn(paletas,p.estilo) || !p.png.startsWith('iVBORw0KGgo'))throw Error();
     for(const k of campos)if(!Number.isFinite(p[k])||p[k]<Number($(k).min)||p[k]>Number($(k).max))throw Error();
     if(![768,1254,2048,4096].includes(p.lado)||![8,32,64,128].includes(p.muestras))throw Error();
     p.z=new Float32Array(Uint8Array.from(atob(p.alturas),t=>t.charCodeAt(0)).buffer);
@@ -256,6 +262,40 @@ function elegirModo(m){
   nota(m==='girar'?'Arrastra para girar e inclinar.':'Pinta sobre el retrato. Deshacer revierte el trazo completo.');
 }
 for(const b of $('modos').children)b.onclick=()=>elegirModo(b.dataset.modo);
+function seleccionarAcabado(a){
+  acabado=a;
+  for(const b of $('acabados').children)b.setAttribute('aria-pressed',b.dataset.acabado===a);
+  $('iluminacion').hidden=a==='2d';
+  const capas=a==='capas';
+  $('pose').parentElement.hidden=capas;$('opciones2d').hidden=$('lienzo2d').hidden=!capas;$('opciones3d').hidden=visor.hidden=capas;
+  $('modos').hidden=$('deshacer').hidden=$('rehacer').hidden=capas;if(capas)elegirModo('girar');
+  $('glb').hidden=$('proyecto').hidden=capas;$('directo').hidden=capas||location.protocol==='file:';
+  if(!capas)globalThis.capas2d?.apagar();
+  else abrirCapas();
+  $('explicacion').textContent=capas?'Cada grupo es una lámina plana: posa la cara y elige el trazo. Blender guarda las láminas separadas en el archivo .blend.':a==='2d'?'Conserva los colores y las sombras del dibujo al girar. El archivo .blend incluye ambos acabados.':'La luz sigue el relieve. Ajusta la iluminación más abajo. El archivo .blend incluye ambos acabados.';
+  $('resultado').hidden=true;
+}
+async function abrirCapas(recargar){
+  if(acabado!=='capas'||!modelo)return;
+  if(!globalThis.capas2d)return nota('Preparando las capas…');
+  nota('Preparando las capas…');
+  try{
+    const id=$('fuente').value;
+    if(!Object.hasOwn(personajes,nombre))throw Error('Capas 2D necesita un personaje de Órbita, no una imagen suelta.');
+    await capas2d.activar(id,recargar);
+    if(acabado==='capas')nota('Arrastra para girar la cabeza.');
+  }catch(e){if(acabado==='capas'){seleccionarAcabado('2d');dibujar();nota(e.message)}}
+}
+// Las capas son el acabado inicial. Si el personaje no las tiene separadas, se queda la ilustración 2D.
+if(location.protocol!=='file:')seleccionarAcabado('capas');
+document.addEventListener('capas2d-lista',()=>abrirCapas());
+$('lienzo2d').onpointerdown=e=>{
+  if(e.button)return;
+  const c=$('lienzo2d');c.setPointerCapture(e.pointerId);
+  c.onpointermove=m=>capas2d.girar(m.movementX*70/c.clientWidth,m.movementY*50/c.clientHeight);
+  c.onlostpointercapture=()=>{c.onpointermove=null};
+};
+for(const b of $('acabados').children)b.onclick=()=>{seleccionarAcabado(b.dataset.acabado);dibujar()};
 function iluminar(e){
   estilo=e;
   for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.estilo===e);
@@ -352,7 +392,7 @@ $('render').onclick=async()=>{
   const actualizar=()=>estado(paso+' · '+Math.floor((Date.now()-inicio)/1000)+' s');
   const reloj=setInterval(actualizar,1000);actualizar();
   try{
-    const datos=serializar();
+    const datos=acabado==='capas'?{...await capas2d.datos(valor('lado')),muestras:valor('muestras')}:serializar();
     const r=await fetch('/api/render',{method:'POST',signal:trabajo.signal,
       headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify(datos)});
     if(!r.ok)throw Error((await r.json()).error);

@@ -3,9 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 export const RAIZ = path.resolve(process.env.ORBITA_RAIZ ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+// Distingue esta carpeta de otras copias de Órbita abiertas a la vez, sin revelar su ruta.
+export const PROYECTO = createHash('sha256').update(RAIZ.toLowerCase()).digest('hex').slice(0, 16);
 export const ZONAS = {
   detras: 'Detrás del personaje',
   torso: 'Torso',
@@ -163,7 +166,7 @@ function colocar(id, zona, img) {
 
 // El orden en disco va del fondo hacia el espectador. Los planos intercalan la ropa clásica.
 export const PLANOS = ['fondo','cuerpo','rostro','frente'];
-export const GRUPOS = ['Cabello','Rostro','Ojos','Cejas','Boca','Cuerpo','Ropa','Accesorios','Efectos'];
+export const GRUPOS = ['Cabello','Rostro','Ojos','Cejas','Boca','Maquillaje','Cuerpo','Ropa','Accesorios','Efectos'];
 export const ESTADOS = ['siempre','abiertos','cerrados','silencio','hablando','reposo','habla','parpadeo','ambos'];
 function buscarCapa(v, id) {
   const p = v.piezas?.find(x => x.id === id);
@@ -198,6 +201,22 @@ function incorporar(id,p,a) {
   return {capa:p.id,avisos:img.avisos};
 }
 const OPERACIONES = {
+  maquillaje(v,a,id) {
+    if(id!=='iris') throw Error('Este perfil corresponde a Iris · Mariposa.');
+    if(a.original===true){delete v.maquillaje;return}
+    if(!['malva','cereza','cobre'].includes(a.paleta)) throw Error('Paleta desconocida.');
+    const m={paleta:a.paleta};
+    for(const k of ['sombra','delineado','rubor','labios']){
+      if(!Number.isInteger(a[k]) || a[k]<0 || a[k]>100) throw Error('Intensidad no válida.');
+      m[k]=a[k];
+    }
+    v.maquillaje=m;
+    if(a.quitar===true) for(const p of v.piezas??[]) if(p.grupo==='Maquillaje') p.visible=false;
+  },
+  'quitar-accesorios'(v) {
+    for(const p of v.piezas??[]) if(p.grupo==='Accesorios') p.visible=false;
+    v.puesto=v.puesto.filter(id=>v.prendas[id]?.zona==='torso');
+  },
   'agregar-capa'(v,a,id) {
     const base = identificador(a.nombre);
     if(!base) throw new Error('La capa necesita un nombre.');
@@ -240,6 +259,7 @@ const OPERACIONES = {
   },
   'mostrar-base'(v,a) {
     if(typeof a.visible!=='boolean') throw new Error('Visibilidad inválida.');
+    if(!a.visible && !v.piezas?.length) throw new Error('Este personaje no tiene capas: sin el PNG base desaparecería.');
     v.ocultarBase=!a.visible;
   },
   agregar(v, a, id) {
@@ -281,17 +301,20 @@ const OPERACIONES = {
     const c = identificador(a.nombre);
     if (!c) throw new Error('El conjunto necesita un nombre.');
     v.conjuntos[c] = {nombre: String(a.nombre).slice(0, 80), prendas: [...v.puesto], aspecto: structuredClone(v.aspecto)};
+    if(v.maquillaje) v.conjuntos[c].maquillaje=structuredClone(v.maquillaje);
     if(v.piezas || v.ocultarBase) Object.assign(v.conjuntos[c],{piezas:structuredClone(v.piezas??[]),ocultarBase:!!v.ocultarBase});
     return {conjunto: c};
   },
   'usar-conjunto'(v, a) {
     if (!Object.hasOwn(v.conjuntos, a.conjunto ?? '')) throw new Error(`No existe el conjunto "${a.conjunto}". Disponibles: ${Object.keys(v.conjuntos).join(', ') || 'ninguno'}.`);
     const c = v.conjuntos[a.conjunto];
+    if(c.maquillaje) v.maquillaje=structuredClone(c.maquillaje);
+    else delete v.maquillaje;
     v.puesto = c.prendas.filter(p => v.prendas[p]); v.aspecto = structuredClone(c.aspecto ?? {});
     if(c.piezas) {
       const extras=(v.piezas??[]).filter(p=>!c.piezas.some(q=>q.id===p.id)).map(p=>({...p,visible:false}));
       v.piezas=[...structuredClone(c.piezas),...extras]; ordenar(v); v.ocultarBase=c.ocultarBase;
-    }
+    } else if(!v.piezas?.length) v.ocultarBase=false;
   },
 };
 export function aplicar(id, op, args = {}) {

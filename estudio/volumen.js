@@ -74,9 +74,9 @@ void main(){
   tex=vec2(pos.x+1.,1.-pos.y)*.5;
 }`],[gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float; in vec2 tex; in vec3 N; uniform sampler2D dibujo;
-uniform float luz,potencia,borde,suavidad; uniform vec3 clave,perfil; out vec4 color;
+uniform bool ilustracion; uniform float luz,potencia,borde,suavidad; uniform vec3 clave,perfil; out vec4 color;
 void main(){
-  vec4 p=texture(dibujo,tex); if(p.a<.035) discard;
+  vec4 p=texture(dibujo,tex); if(ilustracion){color=p;return;} if(p.a<.035) discard;
   vec3 n=normalize(N), l=normalize(vec3(sin(luz),.45,.52+cos(luz)));
   float dif=max(dot(n,l),0.), lateral=max(dot(n,normalize(vec3(luz>0.?-1.:1.,.6,.1))),0.);
   float brillo=pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),mix(55.,9.,suavidad));
@@ -88,7 +88,7 @@ void main(){
       gl.attachShader(programa,s);
     }
     gl.linkProgram(programa); gl.useProgram(programa); gl.enable(gl.DEPTH_TEST);
-    u=Object.fromEntries(['giro','inclinacion','alto','alza','luz','potencia','borde','suavidad','clave','perfil'].map(k=>[k,gl.getUniformLocation(programa,k)]));
+    u=Object.fromEntries(['ilustracion','giro','inclinacion','alto','alza','luz','potencia','borde','suavidad','clave','perfil'].map(k=>[k,gl.getUniformLocation(programa,k)]));
     [bufPos,bufNormal]=[0,1].map(i=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(i);return b});
     const ind=new Uint32Array((n-1)**2*6); let q=0;
     for(let j=1;j<n;j++)for(let i=1;i<n;i++){const k=j*n+i;ind.set([k-n-1,k-1,k,k-n-1,k,k-n],q);q+=6}
@@ -122,6 +122,7 @@ void main(){
       if(!datos || gl.isContextLost()) return;
       const l=datos.luz, [clave,perfil]=PALETAS[l.estilo] ?? PALETAS.estudio;
       gl.uniform1f(u.giro,rad(giro)); gl.uniform1f(u.inclinacion,rad(inclinacion)); gl.uniform1f(u.alza,alza);
+      gl.uniform1i(u.ilustracion,l.acabado==='2d');
       gl.uniform1f(u.alto,l.prof/100); gl.uniform1f(u.luz,rad(l.luz));
       for(const k of ['potencia','borde','suavidad']) gl.uniform1f(u[k],l[k]/100);
       gl.uniform3fv(u.clave,clave); gl.uniform3fv(u.perfil,perfil);

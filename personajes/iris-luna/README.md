@@ -10,7 +10,9 @@ Variante PNGTuber del [retrato estilizado de Iris](../../relieve/iris-estilizada
 
 En **Directo**, selecciona **Reposo** y mantén Espacio para hablar. El parpadeo se combina con la voz. Bajo la vista previa puedes incluir el decorado en la salida de captura. El verde sigue siendo la opción inicial para componer en OBS.
 
-Las tres piezas de **Capas** son el retrato permanente, los párpados para ojos cerrados y la boca para voz. Comparten un lienzo de 1254 × 1254 y centro en (627, 627). Mantén desmarcado **Mostrar el PNG base**. Para recuperar el registro, elige **Ropa → Luz de luna original**. El pelo y la ropa están pintados en el retrato. Para editarlos por partes, usa Iris · Mariposa. El acabado 3D es ilustrado y no hay seguimiento facial.
+El personaje tiene 31 capas: pelo, cara, cejas, ojos, párpados, labios, boca abierta, cuello, ropa y accesorios por separado. Puede usar el **modo Vivo** y el acabado **Capas 2D** del taller. Mantén desmarcado **Mostrar el PNG base**. En **Ropa** puedes recuperar tres conjuntos: **Luz de luna viva** (el actual), **Luz de luna editable** (el anterior, con la cara y el cuerpo en una pieza) y **Luz de luna original**. El acabado 3D es ilustrado.
+
+La cara, el cuello, los ojos, las cejas y los labios se separaron de [camiseta](arte/camiseta.png), [cerrado](arte/cerrado.png) y [expresión](arte/expresion.png). La piel que quedaba debajo se reconstruyó a partir de la que la rodea. No se generó arte nuevo.
 
 Los cuatro PNG RGBA se pueden usar directamente en orden de [reposo](png/reposo.png), [habla](png/habla.png), [parpadeo](png/parpadeo.png) y [habla con parpadeo](png/habla-parpadeo.png). Para obtener una nueva versión desde las capas usa **Exportar 4 PNG** en el editor local.
 

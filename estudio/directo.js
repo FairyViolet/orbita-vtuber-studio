@@ -39,7 +39,9 @@ const refrescarDirecto=(()=>{
       if(vol.lienzo.parentNode!==ui('actor')){vol.lienzo.id='volumen';vol.lienzo.setAttribute('aria-hidden','true');ui('actor').append(vol.lienzo)}
       vol.lienzo.hidden=!tres;
     }
-    mover2D(escenario,tres?null:m);
+    // El modo Vivo ya mueve la cabeza y el cuerpo: aquí no se añade otro balanceo.
+    const plano=tres || globalThis.vivo?.pinta ? null : m;
+    mover2D(escenario,plano);
     if(tres){
       ladear(vol.lienzo,m);
       vol.dibujar(n,{giro:directo.giro+(m?.giro??0),inclinacion:directo.inclinacion+(m?.inclinacion??0),alza:m?.alza??0});
@@ -48,7 +50,7 @@ const refrescarDirecto=(()=>{
         const x=salida.getContext('2d'); x.clearRect(0,0,1254,1254); x.drawImage(vol.lienzo,0,0);
       }
     }
-    if(ventana && !ventana.closed && salida) tres?ladear(salida,m):mover2D(salida,m);
+    if(ventana && !ventana.closed && salida) tres?ladear(salida,m):mover2D(salida,plano);
   }
   for(const b of document.querySelectorAll('[data-vista]')) b.onclick=()=>{directo.modo=b.dataset.vista;avisarVista('');mostrar();preparar();pintar()};
   for(const k of ['giro','inclinacion','movimiento']) ui('vista-'+k).oninput=e=>{directo[k]=Number(e.target.value);mostrar()};

@@ -111,13 +111,19 @@ test('el mando mueve al estudio y la puerta del móvil solo se abre con su códi
   let leido = ''; const hasta = async t => { while (!leido.includes(t)) leido += (await lector.read()).value; };
   assert.equal((await enviar(base, '/api/mando', {op: 'pose', valor: 1})).status, 200);
   await hasta('{"op":"pose","valor":1}');
+  assert.equal((await enviar(base, '/api/actuar', {gesto: 'asentir'})).status, 400, 'con el modo Vivo apagado no actúa');
+  await enviar(base, '/api/pose', {personaje: 'iris', pose: 0, parpadeo: true, cuadro: 0, vivo: true});
+  for (const d of [{gesto: 'volar'}, {expresion: 'x'}, {frase: 'a'.repeat(401)}, {frase: 5}, {}]) assert.equal((await enviar(base, '/api/actuar', d)).status, 400, JSON.stringify(d).slice(0, 40));
+  assert.equal((await enviar(base, '/api/actuar', {gesto: 'saludar', frase: '¡Hola!'})).status, 200);
+  await hasta('"gesto":"saludar","frase":"¡Hola!"');
+  for (const [r, tipo] of [['vivo/mediapipe/vision_wasm_internal.wasm', 'application/wasm'], ['vivo/motor-live2d.mjs', 'text/javascript; charset=utf-8']]) assert.equal((await fetch(`${base}/estudio/${r}`)).headers.get('content-type'), tipo);
   const {url} = await (await enviar(base, '/api/movil', {activar: true})).json(), movil = new URL(url).origin;
   assert.equal((await fetch(movil + '/estudio/mando.html')).status, 403);
   assert.equal((await fetch(movil + '/m/' + '0'.repeat(32))).status, 403);
   const cookie = (await fetch(url, {redirect: 'manual'})).headers.get('set-cookie').split(';')[0];
   assert.equal((await fetch(movil + '/estudio/mando.html', {headers: {cookie}})).status, 200);
   for (const r of ['/estudio/index.html', '/api/estado', '/herramientas/ia.mjs']) assert.equal((await fetch(movil + r, {headers: {cookie}})).status, 404, r);
-  for (const [r, d] of [['/api/ia', {}], ['/api/exportar', {}], ['/api/movil', {activar: true}], ['/api/cambio', {personaje: 'luma', op: 'retirar', datos: {prenda: 'gafas-doradas'}}]]) assert.equal((await enviar(movil, r, d, {cookie})).status, 403, r);
+  for (const [r, d] of [['/api/ia', {}], ['/api/exportar', {}], ['/api/actuar', {gesto: 'asentir'}], ['/api/movil', {activar: true}], ['/api/cambio', {personaje: 'luma', op: 'retirar', datos: {prenda: 'gafas-doradas'}}]]) assert.equal((await enviar(movil, r, d, {cookie})).status, 403, r);
   assert.equal((await enviar(movil, '/api/cambio', {personaje: 'luma', op: 'poner', datos: {prenda: 'gafas-doradas'}}, {cookie})).status, 200);
   const otro = await (await enviar(base, '/api/movil', {activar: true})).json();
   assert.notEqual(otro.url, url);
@@ -145,6 +151,27 @@ test('capas: alta, orden, cambio de imagen, conjuntos y deshacer',()=>{
   for(const datos of [{plano:'fuera'},{grupo:'otro'},{estado:'otro'},{paso:3},{x:'xx'}])
     assert.throws(()=>aplicar('luma','ajustar-capa',{capa:b.capa,...datos}));
   assert.throws(()=>aplicar('luma','agregar-capa',{nombre:'No',svg:SVG.replace('<circle','<script/> <circle')}));
+});
+test('un personaje sin capas no puede quedarse sin su PNG base',()=>{
+  fs.cpSync(path.join(TMP,'personajes/luma/png'),path.join(TMP,'personajes/sola/png'),{recursive:true});
+  aplicar('sola','guardar-conjunto',{nombre:'Normal'});
+  assert.throws(()=>aplicar('sola','mostrar-base',{visible:false}),/desaparecería/);
+  // Un archivo que ya quedó así con la versión anterior se recupera al elegir un conjunto.
+  const f=path.join(TMP,'personajes/sola/vestuario.js');
+  fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('"version"','"ocultarBase": true, "version"'));
+  assert.equal(leer('sola').ocultarBase,true);
+  assert.equal(aplicar('sola','usar-conjunto',{conjunto:'normal'}).vestuario.ocultarBase,false);
+});
+test('modo Vivo: cada capa de Iris recibe su función y Luma se rechaza con explicación',async()=>{
+  const {armar,faltaPara}=await import('../estudio/vivo-armado.mjs'), v=leer('iris');
+  assert.deepEqual(faltaPara(v),[]);assert.equal(faltaPara({}).length,5);
+  const medidas=new Map(v.piezas.map(p=>{const b=fs.readFileSync(path.join(TMP,'personajes/iris',p.archivo));return [p.id,p.ancho*b.readUInt32BE(20)/b.readUInt32BE(16)]}));
+  const {rig,capas}=armar(v,medidas), parte=id=>rig.parts[capas.findIndex(c=>c.pieza.id===id)];
+  assert.equal(rig.parts.length,v.piezas.length);assert.equal(new Set(rig.parts.map(p=>p.id)).size,rig.parts.length);
+  for(const [id,rol,lado] of [['ovalo-y-orejas','face_base'],['nariz','nose'],['labios-voz','mouth_cavity'],['labios-reposo','mouth_closed'],['melena-trasera','back_hair_warp'],['flequillo','hair_bangs'],['coronilla','hair_bangs'],['mechon-izquierdo-del-lienzo','hair_side','R'],['pestanas-izquierdo','eye_lashes_upper','L'],['parpado-derecho','eye_closed','R'],['pasador-rosa','prop_head'],['auriculares','body_generic'],['camiseta-rosa','body_generic']]){
+    assert.equal(parte(id).role,rol,id);if(lado) assert.equal(parte(id).side,lado,id);
+  }
+  assert.equal(parte('iris-izquierdo').clipBy,'eye_L_sclera');assert.equal(parte('lengua').clipBy,'mouth_cavity');
 });
 test('Iris conserva 4 poses, piezas identificables y ropa independiente',async()=>{
   const v=leer('iris');
@@ -227,4 +254,28 @@ test('iPhone: lee gestos, descarta basura y solo acepta direcciones de casa',asy
   assert.equal(leerCuadro('jawOpen-12|=head#1,2,3,0,0,0|').boca,12);
   for(const mal of ['','hola','jawOpen&5|=head#a,b,c|','=head#1,2,3|']) assert.equal(leerCuadro(mal),null);
   for(const ip of ['8.8.8.8','casa','']) await assert.rejects(cara({op:'activar',ip}),/dirección del iPhone/);
+});
+test('Luz de luna se puede animar y conserva sus conjuntos anteriores',async()=>{
+  const {faltaPara}=await import('../estudio/vivo-armado.mjs'), v=leer('iris-luna');
+  assert.deepEqual(faltaPara(v),[]);
+  for(const c of ['luz-de-luna-original','luz-de-luna-editable','luz-de-luna-viva'])for(const p of v.conjuntos[c].piezas)assert.ok(fs.existsSync(path.join(TMP,'personajes/iris-luna',p.archivo)),p.archivo);
+});
+test('Capas 2D: valida las láminas y numera los archivos',async()=>{
+  const {validar}=await import('./render.mjs');
+  const png=Buffer.alloc(33);Buffer.from('89504e470d0a1a0a','hex').copy(png);png.writeUInt32BE(768,16);png.writeUInt32BE(768,20);png[25]=6;
+  const d=(hojas,mas={})=>({acabado:'capas',lado:768,muestras:8,hojas,...mas}), h={nombre:'Sombra de Cabello 2',png:png.toString('base64')};
+  assert.deepEqual(validar(d([h,h])).ajustes.hojas.map(x=>x.archivo),['capa-01.png','capa-02.png']);
+  for(const mal of [d([]),d(Array(81).fill(h)),d([{...h,nombre:'../x'}]),d([{...h,png:'aaaa'}]),d([h],{lado:2048}),d([h],{muestras:9})])assert.throws(()=>validar(mal));
+});
+test('el modo Vivo llega solo a la salida de OBS',async()=>{
+  const p=spawn(process.execPath,[path.join(AQUI,'servidor.mjs')],{env:{...process.env,ORBITA_PUERTO:'4397'}});procesos.push(p);
+  const base=(await new Promise(ok=>p.stdout.once('data',d=>ok(String(d))))).match(/http:\/\/[\d.:]+/)[0];
+  const enviar=d=>fetch(base+'/api/vivo',{method:'POST',headers:{'X-Orbita':'1'},body:JSON.stringify(d)}).then(r=>r.json());
+  assert.deepEqual(await enviar({ParamAngleX:3}),{oyen:0});
+  const corte=new AbortController(), lector=(await fetch(base+'/api/eventos?salida=1',{signal:corte.signal})).body.pipeThrough(new TextDecoderStream()).getReader();
+  let t='';const hasta=async x=>{while(!t.includes(x))t+=(await lector.read()).value};
+  await hasta('data:');
+  assert.deepEqual(await enviar({ParamAngleX:3,ParamMalo:'x',otro:1}),{oyen:1});
+  await hasta('event: vivo\ndata: {"ParamAngleX":3}');
+  corte.abort();
 });

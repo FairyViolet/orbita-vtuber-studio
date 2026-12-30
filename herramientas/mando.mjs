@@ -6,18 +6,18 @@ import {randomBytes, timingSafeEqual} from 'node:crypto';
 import {aplicar} from './vestuario.mjs';
 import {servirArchivo, cuerpo, json} from './archivos.mjs';
 
-const estudios = new Set(), mandos = new Set();
+const estudios = new Set(), mandos = new Set(), salidas = new Set();
 let estado = {}, relieve = 0;
 const emitir = (grupo, dato) => { for (const r of grupo) r.write(`data: ${JSON.stringify(dato)}\n\n`); };
 const situacion = () => ({...estado, relieve, estudio: estudios.size > 0});
 
 export const hayEstudio = () => estudios.size > 0;
-export function eventos(req, res, esEstudio) {
+export function eventos(req, res, esEstudio, esSalida = false) {
   const grupo = esEstudio ? estudios : mandos;
   res.writeHead(200, {'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store'});
-  grupo.add(res);
+  grupo.add(res); if (esSalida) salidas.add(res);
   const latido = setInterval(() => res.write(': sigo aquí\n\n'), 20000);
-  res.on('close', () => { clearInterval(latido); grupo.delete(res); if (esEstudio) emitir(mandos, situacion()); });
+  res.on('close', () => { clearInterval(latido); grupo.delete(res); salidas.delete(res); if (esEstudio) emitir(mandos, situacion()); });
   esEstudio ? (res.write(': listo\n\n'), emitir(mandos, situacion())) : emitir([res], situacion());
 }
 const entre = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
@@ -25,9 +25,15 @@ const entre = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
 const vista = (e = {}) => ({modo: e.modo === '3d' ? '3d' : '2d', giro: entre(e.giro, -30, 30), inclinacion: entre(e.inclinacion, -18, 18), movimiento: entre(e.movimiento, 0, 100), espejo: e.espejo === true, fondo: /^[a-z-]{1,30}$/.test(e.fondo) ? e.fondo : ''});
 // El gesto del iPhone va como evento aparte para no mezclarlo con el estado.
 export function emitirCara(c) { for (const g of [estudios, mandos]) for (const r of g) r.write(`event: cara\ndata: ${JSON.stringify(c)}\n\n`); }
+// Los valores del modo Vivo van solo a la salida de OBS, unas 30 veces por segundo.
+export function repartirVivo(d) {
+  const v = Object.fromEntries(Object.entries(d ?? {}).filter(([k, x]) => /^Param[A-Za-z]{1,30}$/.test(k) && Number.isFinite(x)).slice(0, 60));
+  for (const r of salidas) if (!r.writableNeedDrain) r.write(`event: vivo\ndata: ${JSON.stringify(v)}\n\n`);
+  return {oyen: salidas.size};
+}
 export function avisarRelieve() { relieve = Date.now(); emitir(estudios, {op: 'relieve'}); emitir(mandos, situacion()); }
-export function contarPose({personaje, pose, parpadeo, cuadro, escena}) {
-  estado = {escena: vista(escena ?? undefined), personaje: String(personaje).slice(0, 80), pose: Number(pose) || 0, parpadeo: !!parpadeo, cuadro: [0, 1, 2, 3].includes(cuadro) ? cuadro : 0};
+export function contarPose({personaje, pose, parpadeo, cuadro, escena, vivo}) {
+  estado = {escena: vista(escena ?? undefined), personaje: String(personaje).slice(0, 80), pose: Number(pose) || 0, parpadeo: !!parpadeo, cuadro: [0, 1, 2, 3].includes(cuadro) ? cuadro : 0, vivo: !!vivo};
   emitir(mandos, situacion());
   return {};
 }
@@ -37,6 +43,20 @@ export function ordenar({op, valor}) {
   if (!estudios.size) throw new Error('Abre Órbita en el PC para manejar al personaje.');
   emitir(estudios, {op, valor});
   return {};
+}
+
+// Actuación en el modo Vivo. Solo llega desde este PC: la puerta del móvil no la ofrece.
+export const EXPRESIONES = ['normal', 'alegre', 'pensativo', 'guino', 'dormido', 'timido', 'sorpresa', 'picaro'];
+export const GESTOS = ['asentir', 'negar', 'saludar', 'reir', 'mirar-izquierda', 'mirar-derecha', 'suspirar'];
+export function actuar({expresion, gesto, frase, callar}) {
+  if (!estudios.size) throw new Error('Órbita no está abierta. Pide a la persona que abra Abrir editor.cmd.');
+  if (!estado.vivo) throw new Error('El modo Vivo está apagado. Pide a la persona que lo encienda en Directo con un personaje separado en capas.');
+  if (expresion !== undefined && !EXPRESIONES.includes(expresion)) throw new Error('Expresión desconocida. Usa: ' + EXPRESIONES.join(', '));
+  if (gesto !== undefined && !GESTOS.includes(gesto)) throw new Error('Gesto desconocido. Usa: ' + GESTOS.join(', '));
+  if (frase !== undefined && (typeof frase !== 'string' || !frase.trim() || frase.length > 400)) throw new Error('La frase debe tener entre 1 y 400 caracteres.');
+  if (!expresion && !gesto && !frase && !callar) throw new Error('Indica una expresión, un gesto, una frase o callar.');
+  emitir(estudios, {op: 'actuar', valor: {expresion, gesto, frase, callar: !!callar}});
+  return {hecho: true, personaje: estado.personaje};
 }
 
 const privada = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);

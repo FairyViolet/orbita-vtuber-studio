@@ -1,6 +1,6 @@
 // La pila se lee de delante hacia atrás. Guardado, historial y marco se comparten con Ropa.
 (()=>{
-  const grupos=['Cabello','Rostro','Ojos','Cejas','Boca','Cuerpo','Ropa','Accesorios','Efectos'];
+  const grupos=['Cabello','Rostro','Ojos','Cejas','Boca','Maquillaje','Cuerpo','Ropa','Accesorios','Efectos'];
   const planos={fondo:'Fondo',cuerpo:'Bajo el vestuario',rostro:'Sobre el torso',frente:'Primer plano'};
   const estados={siempre:'Siempre',abiertos:'Ojos abiertos',cerrados:'Ojos cerrados',silencio:'Boca cerrada',hablando:'Boca abierta',reposo:'Solo reposo',habla:'Solo habla',parpadeo:'Solo parpadeo',ambos:'Habla y parpadeo'};
   const filtroGrupo=ui('grupo-capa'), alta=ui('crear-capa'), pila=ui('pila');
@@ -100,6 +100,12 @@
       boton('Retirar capa',()=>cambiar('retirar-capa',{capa:p.id}))));
   }
   function actualizar(){
+    for(const enlace of document.querySelectorAll('.abrir-langcore')){
+      enlace.href='langcore.html?char='+encodeURIComponent(idActual())+'&mode=manual&bg=transparent';
+    }
+    document.querySelector('.aviso-langcore').textContent=servidor
+      ? 'Guarda los cambios de animación en LangCore. Para traer cambios del vestuario, vuelve a abrirlo.'
+      : 'Para usar LangCore abre «Abrir editor.cmd».';
     ui('relieve').href='../relieve/index.html?personaje='+encodeURIComponent(idActual());
     const foco=ui('panel-capas').contains(document.activeElement)?document.activeElement.dataset.clave:null;
     const filas=grupo().reverse(), actual=filas.find(p=>p.id===seleccionCapa);
@@ -107,7 +113,7 @@
     if(!actual) seleccionCapa=null;
     ui('atras-capa').hidden=!servidor;
     if(!servidor) ui('info-capa').textContent='Vista temporal. Abre «Abrir editor.cmd» para subir y guardar.';
-    ui('base-capa').checked=!vest?.ocultarBase;
+    ui('base-capa').checked=!vest?.ocultarBase; ui('base-capa').disabled=!vest?.ocultarBase && !vest?.piezas?.length;
     ui('cuenta').textContent=filas.filter(p=>p.visible).length+' / '+filas.length;
     ui('todo-grupo').hidden=ui('fila-grupo').hidden=!servidor || !filtroGrupo.value || !filas.length;
     const mostrar=!filas.some(p=>p.visible);

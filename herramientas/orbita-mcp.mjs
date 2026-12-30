@@ -1,8 +1,9 @@
 // Conexión directa para Claude, Codex y otras IA compatibles con MCP. Se comunica por entrada y salida estándar.
 // Las IA solo pueden usar las acciones de esta lista: no borran dibujos ni tocan el arte original.
 import readline from 'node:readline';
-import {ZONAS, PLANOS, GRUPOS, ESTADOS, personajes, leer, aplicar, leerDibujo} from './vestuario.mjs';
+import {ZONAS, PLANOS, GRUPOS, ESTADOS, personajes, leer, aplicar, leerDibujo, PROYECTO} from './vestuario.mjs';
 import {ver, exportar} from './captura.mjs';
+import {EXPRESIONES, GESTOS} from './mando.mjs';
 
 const texto = (description, extra) => ({type: 'string', description, ...extra});
 const num = description => ({type: 'number', description});
@@ -20,6 +21,16 @@ const GUIA = `Lienzo de Luma: 1254 x 1254. Referencias: centro x=631; ojos en (5
 El pelo cae por delante de torso y cuello. La ropa de torso debe tapar los hombros (x 118-1144 en el borde inferior) y dejar libre el cuello.
 Estilo: contorno #1a0c22 de 5 a 7 px, color plano con una sombra dura y pocos brillos. Paleta: tinta #17132F, violeta #8543C5, turquesa #38DFDA, oro #FFCC65. Evita el verde croma #00FF00. No tapes ojos ni boca.`;
 
+// El MCP corre aparte del estudio: busca la Órbita abierta de esta misma carpeta y le pasa la orden.
+async function enEstudio(ruta, dato) {
+  const primero = Number(process.env.ORBITA_PUERTO ?? 4321), puertos = Array.from({length: Math.max(1, 4342 - primero)}, (_, i) => primero + i);
+  const vivos = await Promise.all(puertos.map(p => fetch(`http://127.0.0.1:${p}/api/estado`, {signal: AbortSignal.timeout(1500)}).then(r => r.json()).then(j => j.orbita && j.proyecto === PROYECTO ? p : 0).catch(() => 0)));
+  const puerto = vivos.find(Boolean);
+  if (!puerto) throw new Error('Órbita no está abierta. Pide a la persona que abra Abrir editor.cmd.');
+  const r = await fetch(`http://127.0.0.1:${puerto}${ruta}`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Orbita': '1'}, body: JSON.stringify(dato)}), j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
 const capa=texto('Identificador de la pieza en vestuario.piezas.');
 const datosCapa={nombre:texto('Nombre de la capa'),grupo:texto('Familia',{enum:GRUPOS}),plano:texto('Posición respecto a la ropa',{enum:PLANOS}),estado:texto('Cuándo mostrarla',{enum:ESTADOS}),visible:{type:'boolean'},...sitio,...color};
 const H = [
@@ -44,6 +55,8 @@ const H = [
   {name: 'guardar_conjunto', description: 'Guarda lo que lleva puesto con un nombre.', props: {personaje, nombre: texto('Nombre visible del conjunto.')}, req: ['personaje', 'nombre'], op: 'guardar-conjunto'},
   {name: 'usar_conjunto', description: 'Viste al personaje con un conjunto guardado.', props: {personaje, conjunto: texto('Identificador del conjunto.')}, req: ['personaje', 'conjunto'], op: 'usar-conjunto'},
   {name: 'exportar_conjunto', description: 'Crea los cuatro PNG del aspecto actual en personajes/<id>/exportados/<nombre>/ para veadotube u otra aplicación.', props: {personaje, nombre: texto('Nombre de la carpeta.')}, req: ['personaje', 'nombre'], fn: async a => ({carpeta: await exportar(a.personaje, a.nombre)})},
+  {name: 'actuar', description: 'Mueve en directo al personaje abierto en Órbita, con el modo Vivo encendido: cambia su cara, hace un gesto o dice una frase moviendo la boca. No cambia la ropa ni ningún archivo. La expresión se queda puesta hasta que pidas otra.', req: [],
+    props: {expresion: texto('Cara que se queda puesta.', {enum: EXPRESIONES}), gesto: texto('Movimiento breve.', {enum: GESTOS}), frase: texto('Frase para decir, hasta 400 caracteres. Puede oírse en el directo.'), callar: {type: 'boolean', description: 'Corta la frase actual.'}}, fn: a => enEstudio('/api/actuar', a)},
   {name: 'deshacer', description: 'Vuelve al vestuario anterior al último cambio.', props: {personaje}, req: ['personaje'], op: 'deshacer'},
 ];
 

@@ -42,7 +42,7 @@
   </symbol></svg>
 <div class="onda" aria-hidden="true"><i></i><i></i></div>
 <header><h1 class="marca">Órbita</h1>
-<nav role="tablist" aria-label="Secciones"><button role="tab" data-panel="directo"><svg aria-hidden="true"><use href="#i-camera"/></svg>directo</button><button role="tab" data-panel="ropa"><svg aria-hidden="true"><use href="#i-brush"/></svg>ropa</button><button role="tab" data-panel="capas"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round"><path d="M3 31 24 21 45 31 24 42Z"/><path d="M3 23 24 13 45 23 24 34Z"/><path d="M3 15 24 5 45 15 24 26Z"/></g></svg>capas</button><button role="tab" data-panel="ia"><svg aria-hidden="true"><use href="#i-grimoire"/></svg>ia</button><button role="tab" data-panel="mando"><svg aria-hidden="true"><use href="#i-network"/></svg>mando</button><button role="tab" data-panel="obs"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="38" height="25" rx="5"/><path d="M17 41H31M24 34V41"/><circle cx="24" cy="21.5" r="5.5" fill="#ffadd9" stroke="none"/></g></svg>obs</button></nav>
+<nav role="tablist" aria-label="Secciones"><button role="tab" data-panel="directo"><svg aria-hidden="true"><use href="#i-camera"/></svg>directo</button><button role="tab" data-panel="ropa"><svg aria-hidden="true"><use href="#i-brush"/></svg>ropa</button><button role="tab" data-panel="capas"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round"><path d="M3 31 24 21 45 31 24 42Z"/><path d="M3 23 24 13 45 23 24 34Z"/><path d="M3 15 24 5 45 15 24 26Z"/></g></svg>capas</button><button role="tab" data-panel="tocador"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.5" fill="url(#obsidiana)" stroke-linecap="round"><path d="M19 28L9 42Q8 46 14 45L24 31Z"/><ellipse cx="27" cy="18" rx="13" ry="16" transform="rotate(29 27 18)"/><path d="M24 17L30 11M25 23L34 14" stroke="#ffadd9"/></g></svg>tocador</button><button role="tab" data-panel="ia"><svg aria-hidden="true"><use href="#i-grimoire"/></svg>ia</button><button role="tab" data-panel="mando"><svg aria-hidden="true"><use href="#i-network"/></svg>mando</button><button role="tab" data-panel="obs"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="38" height="25" rx="5"/><path d="M17 41H31M24 34V41"/><circle cx="24" cy="21.5" r="5.5" fill="#ffadd9" stroke="none"/></g></svg>obs</button></nav>
 <button id="salida">Abrir salida OBS</button></header>
 <main>
 <section class="win estudio"><div class="win__bar"><span id="titulo-escena"></span><span class="dato" id="estado"></span></div>
@@ -59,7 +59,27 @@
 <label id="elegir-personaje">Personaje<select id="modelo"></select></label>
 
 <div id="panel-directo" role="tabpanel">
-<h2>Expresiones</h2><div id="poses"></div>
+<div id="zona-vivo" hidden>
+<h2>Modo Vivo</h2>
+<button id="vivo" aria-pressed="false">Encender modo Vivo</button>
+<small id="aviso-vivo" role="status"></small>
+<div id="opciones-vivo" hidden>
+<p class="zona">Cara</p><div id="expresiones-vivo" class="chips"></div>
+<p class="zona">Gestos</p><div id="gestos-vivo" class="chips"></div>
+<p class="zona">Movimiento</p>
+<button id="camara">Encender cámara</button> <button id="centrar" hidden>Centrar</button>
+<small id="aviso-camara" role="status">La cámara se procesa en este PC. No se graba ni se envía.</small>
+<label class="fila"><input type="checkbox" id="seguir-raton"> Seguir el ratón</label>
+<label class="fila"><input type="checkbox" id="en-voz-alta"> Decir en voz alta las frases de la IA</label>
+<small>Usa una voz en español instalada en Windows. Si no hay ninguna, solo mueve la boca.</small>
+</div></div>
+<details class="laboratorio">
+  <summary>LangCore · Animación avanzada</summary>
+  <p>Abre el personaje guardado con sus capas en el estudio WebGL. Ajusta la física, las expresiones y el seguimiento facial en otra ventana.</p>
+  <a class="abrir-langcore con-servidor" href="langcore.html" target="_blank" rel="noopener" hidden>Abrir LangCore ↗</a>
+  <small class="aviso-langcore">Para usar LangCore abre «Abrir editor.cmd».</small>
+</details>
+<h2>Poses</h2><div id="poses"></div>
 <label class="fila"><input type="checkbox" id="auto" checked> Parpadeo automático</label>
 <h2>Vista y movimiento</h2>
 <label>Movimiento <output id="vista-movimiento-v"></output><input id="vista-movimiento" type="range" min="0" max="100"></label>
@@ -125,8 +145,25 @@
   <div class="pareja con-servidor"><button id="guardar-capas">Guardar conjunto</button><button id="exportar-capas">Exportar 4 PNG</button></div>
   <small>Recupera los conjuntos desde Ropa. Prueba las cuatro poses desde Directo.</small>
   <p><a id="relieve" target="_blank" rel="noopener" href="../relieve/index.html">Abrir relieve 3D ↗</a></p>
+  <a class="abrir-langcore con-servidor" href="langcore.html" target="_blank" rel="noopener" hidden>Abrir LangCore con estas capas ↗</a>
 </div>
 
+<div id="panel-tocador" role="tabpanel" hidden>
+<h2>Maquillaje</h2>
+<div id="paleta-iris">
+<div class="muestras"><button id="original">Original</button><button id="natural">Quitar maquillaje</button></div>
+<div class="muestras" id="tonos"></div>
+<div class="muestras" id="intensidades"></div>
+</div>
+<small id="guia-rostro"></small>
+<div class="muestras" id="cosmeticos"></div>
+<h2>Accesorios</h2>
+<div class="muestras" id="adornos"></div>
+<button id="sin-accesorios">Quitar accesorios</button>
+<small id="guia-adornos"></small>
+<div class="pareja con-servidor"><button id="atras-tocador">Deshacer</button><button id="guardar-tocador">Guardar conjunto</button></div>
+<small id="aviso-tocador" role="status"></small>
+</div>
 <div id="panel-ia" role="tabpanel" hidden>
 <p class="nota" id="ia-falta" hidden></p>
 <div id="charla" aria-live="polite"></div>
@@ -173,4 +210,4 @@
 </div></div>
 </div></aside></main>
 <dialog id="dialogo"><form method="dialog"><label id="dialogo-texto" for="dialogo-valor"></label><input id="dialogo-valor" maxlength="80"><div class="pareja"><button value="si" class="principal">Aceptar</button><button value="no" formnovalidate>Cancelar</button></div></form></dialog>
-<script src="catalogo.js"></script><script src="compositor.js"></script><script src="volumen.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="directo.js"></script><script src="capas.js"></script></html>
+<script src="catalogo.js"></script><script src="compositor.js"></script><script src="volumen.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="directo.js"></script><script src="capas.js"></script><script src="tocador.js"></script><script type="module" src="vivo.js"></script></html>

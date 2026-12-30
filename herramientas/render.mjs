@@ -37,8 +37,29 @@ export function limpiarRenders(){
   for(const d of trabajos().slice(GUARDAR))fs.rmSync(path.join(raiz,d),{recursive:true,force:true});
   return resumenRenders();
 }
+export function validarAcabado(valor='3d'){
+  if(!['2d','3d'].includes(valor))throw Error('Acabado no válido.');
+  return valor;
+}
+const esPng=(b,lado)=>b.length>=33 && b.subarray(0,8).toString('hex')==='89504e470d0a1a0a' && b.readUInt32BE(16)===lado && b.readUInt32BE(20)===lado && b[25]===6;
+// Láminas planas del modo Capas 2D, de atrás hacia delante. Los archivos se numeran aquí: el nombre solo se usa dentro de Blender.
+function validarCapas(d){
+  if(!Array.isArray(d.hojas) || !d.hojas.length || d.hojas.length>80)throw Error('Número de capas no válido.');
+  const lado=Math.min(2048,d.lado);
+  const hojas=d.hojas.map(h=>{
+    if(typeof h?.nombre!=='string' || !/^[\p{L}\d ·-]{1,60}$/u.test(h.nombre))throw Error('Nombre de capa no válido.');
+    const png=Buffer.from(String(h.png),'base64');
+    if(!esPng(png,lado))throw Error('Capa PNG incorrecta.');
+    return {nombre:h.nombre,png};
+  });
+  return {ajustes:{acabado:'capas',lado:d.lado,muestras:d.muestras,hojas:hojas.map((h,i)=>({nombre:h.nombre,archivo:'capa-'+String(i+1).padStart(2,'0')+'.png'}))},hojas};
+}
 export function validar(d){
-  const ajustes={};
+  if(d.acabado==='capas'){
+    if(![768,1254,2048,4096].includes(d.lado)||![8,32,64,128].includes(d.muestras)) throw Error('Resolución o muestras no válidas.');
+    return validarCapas(d);
+  }
+  const ajustes={acabado:validarAcabado(d.acabado)};
   for(const [k,[min,max]] of Object.entries({giro:[-30,30],inclinacion:[-18,18],zoom:[60,155],luz:[-90,90],potencia:[0,180],borde:[0,200],prof:[0,150],suavidad:[10,100]})){
     if(!Number.isFinite(d[k]) || d[k]<min || d[k]>max) throw Error('Valor incorrecto de '+k);
     ajustes[k]=d[k];
@@ -63,11 +84,14 @@ export function renderizar(d,res){
   if(activo)throw Error('Ya hay un render en marcha. Espera a que termine.');
   const exe=blender();
   if(!exe)throw Error('No se encuentra Blender. Revisa ORBITA_BLENDER.');
-  const {ajustes,alturas,png}=validar(d);
+  const {ajustes,alturas,png,hojas}=validar(d);
   fs.mkdirSync(raiz,{recursive:true});
   const dir=fs.mkdtempSync(path.join(raiz,Date.now()+'-'));
-  fs.writeFileSync(path.join(dir,'textura.png'),png);
-  fs.writeFileSync(path.join(dir,'altura.bin'),alturas);
+  if(hojas)hojas.forEach((h,i)=>fs.writeFileSync(path.join(dir,ajustes.hojas[i].archivo),h.png));
+  else{
+    fs.writeFileSync(path.join(dir,'textura.png'),png);
+    fs.writeFileSync(path.join(dir,'altura.bin'),alturas);
+  }
   fs.writeFileSync(path.join(dir,'ajustes.json'),JSON.stringify(ajustes,null,2));
   const p=spawn(exe,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',programa,'--',dir],{windowsHide:true,stdio:['ignore','pipe','pipe']});
   activo=p;

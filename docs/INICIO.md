@@ -1,5 +1,7 @@
 # Órbita · Inicio y relevo para Claude y Codex
 
+**30/12/2026 · Octava entrega.** Personajes animables: **modo Vivo** en el estudio y en OBS, acabado **Capas 2D** para Blender y Luz de luna separada en 31 capas. Reúne también el tocador y la ventana de LangCore que Codex dejó a medias.
+
 **30/12/2026 · Séptima entrega.** El directo se ve en 2D o 3D, se conecta con OBS sin croma y puede seguir la cara con un iPhone. Hay copia de todo en la rama local `orbita-obs-3d`.
 
 **30/12/2026 · Sexta entrega sobre `ea27af2`, sin commit.** [Iris · Luz de luna](../personajes/iris-luna/README.md) abre el estudio en Radio lunar. [Iris · Mariposa](../personajes/iris/README.md) conserva sus 41 capas y Luma su vestuario clásico. El [Taller 3D](../relieve/index.html) edita el relieve frontal, guarda proyectos y puede renderizar en Blender desde el servidor local.
@@ -36,6 +38,8 @@ La voz usa amplitud RMS, no fonemas. Umbral inicial: 2 %; retención de boca abi
 
 **Editar con una IA.** Desde Claude Code o Codex abiertos en esta carpeta, usa las herramientas `orbita`: `ver_vestuario`, un cambio y `ver_personaje` para comprobarlo. La pestaña IA ya viene conectada. Para usar Claude Code desde su propia ventana, el usuario ejecuta una vez en esta carpeta `claude mcp add --scope project orbita -- node herramientas/orbita-mcp.mjs`, que crea `.mcp.json`, y aprueba el servidor al entrar. Codex exige marcar el proyecto como de confianza. En la pestaña IA, Claude solo recibe esas herramientas; Codex trabaja además en modo de solo lectura. La imagen del personaje se envía al proveedor elegido.
 
+**Modo Vivo.** [vivo-armado.mjs](../estudio/vivo-armado.mjs) deduce la función de cada capa por su grupo, plano, estado y nombre, sin reglas para un personaje concreto. [vivo.js](../estudio/vivo.js) prepara las imágenes (solapa los mechones, rellena la nuca, quita motas, sin tocar el arte), mueve los valores y copia el resultado al panel y a la salida. El motor de terceros está en [estudio/vivo/](../estudio/vivo/LICENCIAS.md). Usa un temporizador, no `requestAnimationFrame`. Necesita el servidor; sin él, el estudio PNG funciona igual y la sección no aparece. Las IA lo mueven con la herramienta `actuar`, por `/api/actuar`, solo desde este PC: el móvil no puede.
+
 **Mando.** El estudio manda siempre: el mando envía órdenes (`pose`, `hablar`, `parpadeo`) por `/api/mando` y el estudio las recibe por `/api/eventos` y devuelve su estado por `/api/pose`. «Hablar» se repite cada 0,5 s mientras se pulsa; si deja de llegar, la boca se cierra a los 1,5 s. La ropa usa el mismo camino de escritura de siempre.
 
 **Móvil.** Es un segundo servidor, cerrado hasta pulsar **Conectar móvil**, en la dirección privada del PC. Exige un código aleatorio nuevo en cada conexión. Solo entrega el mando y los dibujos, y solo admite poner, quitar, usar conjunto y deshacer. No permite micrófono, IA, exportar ni borrar. Va por HTTP sin cifrar: es para el wifi de casa. No amplíes esos permisos sin acordarlo con Iris.
@@ -64,6 +68,12 @@ node --check estudio/editor.js
 node --check estudio/conexion.js
 node --check estudio/mando.js
 node --check estudio/capas.js
+node --check estudio/vivo.js
+node --check estudio/vivo-armado.mjs
+node --check estudio/salida-vivo.js
+node --check estudio/vivo-cuerpo.mjs
+node --check estudio/tocador.js
+node --check relieve/capas2d.js
 node --check estudio/volumen.js
 node --check estudio/directo.js
 node --check estudio/salida.js
@@ -99,7 +109,7 @@ Las pruebas de navegador fueron puntuales. La suite usa solo Node.js y Edge o Ch
 1. **Probar la app en Windows:** doble clic en `Abrir editor.cmd`, icono del escritorio y **Conectar móvil** con un teléfono real.
 2. **Validar el piloto:** probar el micrófono real y OBS siguiendo la [guía](../README.md). Registrar navegador, umbral útil y resultado, sin guardar audio en Git.
 3. **Reutilización comprobada con Iris.** Valorar más expresiones después de validar los recortes con prendas nuevas.
-4. **Elegir según el uso:** Live2D para giros y expresiones faciales; VRM para cuerpo completo. No existen todavía PSD por capas, rig, seguimiento por cámara ni avatar 3D. Voz sintética, personalidad y memoria son ideas futuras, no funciones actuales.
+4. **Elegir según el uso:** Live2D para giros y expresiones faciales; VRM para cuerpo completo. El modo Vivo ya cubre giros, gestos y cámara con capas PNG; no existe un proyecto Live2D oficial ni un avatar VRM. Personalidad y memoria son ideas futuras, no funciones actuales.
 5. **GitHub:** si se decide publicar, revisar archivos y permisos, comprobar autenticación y confirmar el destino y la visibilidad. No asumir que ya existe una copia remota.
 
 ## Plantilla de relevo
@@ -112,6 +122,16 @@ Añade una entrada cuando cambie el estado del proyecto:
 > **Decisiones o bloqueos:** … · **Siguiente acción:** …
 
 ## Registro
+
+**30/12/2026 · Copia en GitHub.** Iris pidió subir el proyecto completo a su cuenta con créditos: repositorio privado `FairyViolet/orbita-vtuber-studio`, con el historial y la octava entrega. Autores y licencias en [CREDITOS.md](../CREDITOS.md). Quedan fuera, por `.gitignore`, `renders/`, `entrada/` y los `historial/` de vestuario. En la copia de GitHub el correo personal del historial se cambió por el privado de GitHub, así que sus commits no tienen los mismos identificadores que los del Git local. **Antes de hacerlo público:** ver la lista final de CREDITOS.md.
+
+**30/12/2026 · Octava entrega: modo Vivo, Capas 2D y Luz de luna animable.** Iris eligió integrar solo el motor de movimiento de [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio). Cambios: `estudio/vivo.js`, `estudio/vivo-armado.mjs`, `estudio/vivo/`, sección en Directo, herramienta `actuar`, `/api/actuar`, tipos de archivo del servidor. También se corrigió que Luma perdiera la cabeza al desmarcar «Mostrar el PNG base».
+
+Pruebas (Linux, Chromium con gráfica simulada): 20 de 20 en Node y los recorridos `probar-capas`, `probar-directo` y `probar-relieve`; Capas 2D renderizado con Blender 5.3.1 por CPU, igual a la vista previa; movimiento, salida, caras y gestos, `actuar` por MCP, color y prenda nuevos en vivo, micrófono con tono sintético, seguimiento de cámara con un video de prueba del dibujo de Iris, móvil sin acceso, recordar encendido y volver al modo PNG. Sin peticiones a internet. **Sin verificar:** Windows, RTX 4060, cámara y micrófono físicos, OBS y voz de Windows. **Límites:** solo vista casi frontal; con giros fuertes pueden notarse los bordes dentados que ya traen algunas capas. Un render de Blender a 4096 px usa casi toda la memoria de la gráfica: evítalo durante un directo. **Siguiente paso:** probar con la cámara y OBS de Iris.
+
+`vivo-cuerpo.mjs` monta y mueve al personaje y lo comparten el estudio (`vivo.js`), OBS (`salida-vivo.js`) y el taller (`relieve/capas2d.js`). El estudio envía los valores a OBS por `/api/vivo`; si se cierra, la salida sigue respirando con la boca cerrada. El iPhone también mueve el modo Vivo. En vista 3D manda el relieve. `render.py` recibe las láminas numeradas y crea un plano sin luces por lámina.
+
+El tocador de Codex (`tocador.js`, `personajes/iris/capas/maquillaje.js`) y la ventana de LangCore (`langcore.html`, `langcore.js`, `langcore-app/`) se conservan. `estudio/langcore/` es una copia del motor que ningún archivo usa: se puede retirar si Iris está de acuerdo. LangCore es AGPL-3.0: uso privado sin obligación; publicar Órbita con el motor exige abrir su código.
 
 **30/12/2026 · Séptima entrega.** Vista 3D en directo, fuente transparente y conexión con OBS, relieve del taller en directo y seguimiento con iPhone. Correcciones: un archivo dañado ya no bloquea el taller ni pierde la escultura, Espacio pulsa botones al usar el tabulador, nombres de pasos en la pestaña IA, color en navegadores sin filtros de lienzo y botón para borrar renders antiguos.
 

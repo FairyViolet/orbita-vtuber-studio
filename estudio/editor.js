@@ -1,10 +1,11 @@
 // Panel de ropa, edición sobre el personaje y peticiones a la IA. Guardar exige el servidor local; probarse ropa, no.
 const zonas={cabeza:'Cabeza',cara:'Cara',cuello:'Cuello',torso:'Torso',detras:'Detrás'};
 const ajustables={giro:['Giro',-180,180,1,0,'°'],opacidad:['Opacidad',0,1,.01,1,''],tono:['Color',-180,180,1,0,'°'],saturacion:['Intensidad',0,3,.01,1,''],brillo:['Brillo',0,2,.01,1,'']};
-const pasos={agregar_capa:'Añade una capa',ajustar_capa:'Ajusta una capa',sustituir_capa:'Cambia el dibujo de una capa',ajustar_grupo:'Ajusta un grupo de capas',ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio'};
+const pasos={agregar_capa:'Añade una capa',ajustar_capa:'Ajusta una capa',sustituir_capa:'Cambia el dibujo de una capa',ajustar_grupo:'Ajusta un grupo de capas',ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio',actuar:'Mueve al personaje'};
 let servidor=null, elegida=null, charla=[], seleccionCapa=null;
 const avisar=t=>{
   ui('aviso-ropa').textContent=t;
+  ui('aviso-tocador').textContent=t;
   if(!ui('panel-capas').hidden) ui('info-capa').textContent=t;
 };
 const idActual=()=>ui('modelo').value;
@@ -19,10 +20,23 @@ async function llamar(ruta,dato){
 // Sin servidor solo se puede probar ropa y conjuntos; el archivo no cambia.
 function probar(op,d){
   const v=structuredClone(vest);
+  if(op==='maquillaje'){
+    const {original,quitar,...m}=d;
+    if(original) delete v.maquillaje;
+    else v.maquillaje=m;
+    if(quitar) for(const p of v.piezas??[]) if(p.grupo==='Maquillaje')p.visible=false;
+  }
+  if(op==='ajustar-grupo') for(const p of v.piezas??[]) if(p.grupo===d.grupo)p.visible=d.visible;
+  if(op==='quitar-accesorios'){
+    for(const p of v.piezas??[]) if(p.grupo==='Accesorios')p.visible=false;
+    v.puesto=v.puesto.filter(id=>v.prendas[id]?.zona==='torso');
+  }
   if(op==='quitar') v.puesto=v.puesto.filter(p=>p!==d.prenda);
   if(op==='poner') v.puesto=[...v.puesto.filter(p=>p!==d.prenda && (v.prendas[d.prenda].zona!=='torso' || v.prendas[p]?.zona!=='torso')),d.prenda];
   if(op==='usar-conjunto'){
     const c=v.conjuntos[d.conjunto];v.puesto=c.prendas.filter(p=>v.prendas[p]);v.aspecto=structuredClone(c.aspecto ?? {});
+    if(c.maquillaje)v.maquillaje=structuredClone(c.maquillaje);
+    else delete v.maquillaje;
     if(c.piezas){v.piezas=structuredClone(c.piezas);v.ocultarBase=c.ocultarBase}
   }
   if(op==='ajustar-capa') Object.assign(v.piezas.find(p=>p.id===d.capa),{visible:d.visible});

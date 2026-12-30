@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'self' blob: data:; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Órbita · LangCore</title>
+<link rel="icon" href="nix/icono-192.png">
+<link rel="stylesheet" href="langcore-app/studio.css">
+<style>
+@font-face{font-family:Orbita;src:url(nix/marca.woff2)}
+html body #root{--md-sys-color-primary:#d868a0;--md-sys-color-secondary:#9761be;--stage-radial-a:#421d51;--stage-radial-b:#150c20}
+#inicio{background:#1f102a;color:#ffd3ea;min-height:100vh;padding:12vh 8vw;font:18px/1.6 system-ui}
+#inicio strong{display:block;font:42px Orbita,serif}
+html body{background:#1d102b url(fondos/radio-lunar.webp) center/cover fixed no-repeat}
+</style>
+<div id="root"><div id="inicio"><strong>Órbita</strong><span role="status">Preparando las capas para LangCore…</span></div></div>
+<script src="catalogo.js"></script>
+<script src="compositor.js"></script>
+<script type="module" src="langcore.js"></script>
+</html>

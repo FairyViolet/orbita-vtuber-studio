@@ -7,7 +7,7 @@ function conectarEstudio(){
     enviando=true;
     for(;;){
       const escena={...directo,fondo:ui('fondo-obs').checked?ui('escena').dataset.fondo:''};
-      const e={personaje:ui('modelo').value,pose,parpadeo:ui('auto').checked,cuadro:estadoActual(),escena}, t=JSON.stringify(e);
+      const e={personaje:ui('modelo').value,pose,parpadeo:ui('auto').checked,cuadro:estadoActual(),escena,vivo:!!globalThis.vivo?.pinta}, t=JSON.stringify(e);
       if(t===ultimo) break;
       ultimo=t;
       try{await llamar('/api/pose',e)}catch{ultimo='';break}
@@ -28,6 +28,7 @@ function conectarEstudio(){
   });
   canal.onmessage=e=>{
     const {op,valor}=JSON.parse(e.data);
+    if(op==='actuar') globalThis.vivo?.actuar(valor);
     if(op==='pose'){pose=valor;pintar()}
     if(op==='relieve') refrescarDirecto();
     if(op==='parpadeo'){ui('auto').checked=valor;contar()}

@@ -3,10 +3,10 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {aplicar} from './vestuario.mjs';
+import {aplicar, PROYECTO} from './vestuario.mjs';
 import {exportar, navegador} from './captura.mjs';
 import {servirArchivo, esLocal, cuerpo, json} from './archivos.mjs';
-import {eventos, hayEstudio, contarPose, ordenar, movil} from './mando.mjs';
+import {eventos, hayEstudio, contarPose, ordenar, actuar, repartirVivo, movil} from './mando.mjs';
 import {pedir, parar, disponibles} from './ia.mjs';
 import {blender, renderizar, resultado, pararRender, resumenRenders, limpiarRenders} from './render.mjs';
 import {guardarRelieve} from './relieve.mjs';
@@ -39,13 +39,13 @@ const servidor = http.createServer(async (req, res) => {
   const {pathname: ruta, searchParams} = new URL(req.url, 'http://x');
   if (req.method === 'GET') {
     if (ruta === '/') return res.writeHead(302, {Location: '/estudio/index.html'}).end();
-    if (ruta === '/api/estado') return json(res, 200, {orbita: true, ia: disponibles()});
+    if (ruta === '/api/estado') return json(res, 200, {orbita: true, proyecto: PROYECTO, ia: disponibles()});
     if (ruta === '/api/render') return json(res, 200, {blender:!!blender()});
     if (ruta === '/api/renders') return json(res, 200, resumenRenders());
     if (ruta === '/api/cara') return json(res, 200, estadoCara());
     if (ruta === '/api/obs') return json(res, 200, await estadoObs().catch(() => ({conectado: false})));
     if (ruta.startsWith('/api/render/')) return resultado(ruta,res);
-    if (ruta === '/api/eventos') return eventos(req, res, searchParams.has('estudio'));
+    if (ruta === '/api/eventos') return eventos(req, res, searchParams.has('estudio'), searchParams.has('salida'));
     return servirArchivo(req, res);
   }
   if (req.method !== 'POST' || req.headers['x-orbita'] !== '1') return json(res, 403, {error: 'Acceso no permitido.'});
@@ -59,6 +59,8 @@ const servidor = http.createServer(async (req, res) => {
     if (ruta === '/api/cambio') return json(res, 200, aplicar(dato.personaje, dato.op, dato.datos));
     if (ruta === '/api/pose') return json(res, 200, contarPose(dato));
     if (ruta === '/api/mando') return json(res, 200, ordenar(dato));
+    if (ruta === '/api/actuar') return json(res, 200, actuar(dato));
+    if (ruta === '/api/vivo') return json(res, 200, repartirVivo(dato));
     if (ruta === '/api/movil') return json(res, 200, await movil(!!dato.activar));
     if (ruta === '/api/exportar') return json(res, 200, {carpeta: await exportar(dato.personaje, dato.nombre)});
     if (ruta === '/api/ia/parar') return json(res, 200, {parado: parar()});

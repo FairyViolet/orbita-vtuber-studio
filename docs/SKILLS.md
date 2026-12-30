@@ -1,5 +1,7 @@
 # Reporte de skills y herramientas · Órbita
 
+**Octava entrega, 30/12/2026.** El modo Vivo incluye copias locales de banana-live2d-player 0.18.0 (AGPL-3.0) y MediaPipe tasks-vision 0.10.35 (Apache-2.0), sin instalar paquetes. Se leyó el código antes de usarlo y no hizo peticiones a internet en las pruebas. [Versiones, licencias y reconstrucción](../estudio/vivo/LICENCIAS.md). El modo Vivo solo usa el motor. La aplicación completa de LangCore (`estudio/langcore-app/`, AGPL-3.0) la incluyó Codex como ventana aparte, sin sus personajes.
+
 **Sexta entrega, 30/12/2026.** ImageGen integrado produjo la expresión y el decorado de [Iris · Luz de luna](../personajes/iris-luna/README.md). Se usaron Node y FFmpeg para componer los PNG y convertir el fondo a WebP, y el MCP y el editor de Órbita para las capas y el conjunto. Sin instalaciones ni nuevas dependencias de ejecución.
 
 **Taller 3D.** La edición usa WebGL 2. El render opcional de alta calidad usa el Blender local en segundo plano, Cycles y una gráfica que admita OptiX o CUDA. Probado en Blender 5.3.1 con NVIDIA GeForce RTX 4060. La ruta del ejecutable se resuelve en [render.mjs](../herramientas/render.mjs). No se instalaron paquetes ni se cambiaron los controladores.

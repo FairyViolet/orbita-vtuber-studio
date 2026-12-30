@@ -21,7 +21,7 @@ async function revisar(){
 }
 async function vigilar(){try{await revisar()}catch{} setTimeout(vigilar,1200)}
 async function traerRelieve(){const id=personaje, r=await leerRelieve(id);if(id===personaje){relieve=r;subir()}}
-const canal=new EventSource('/api/eventos');
+const canal=new EventSource('/api/eventos?salida=1');
 canal.onmessage=e=>{
   estado=JSON.parse(e.data);
   const f=vista().fondo; f ? escena.dataset.fondo=f : delete escena.dataset.fondo;
@@ -42,8 +42,9 @@ function paso(ms){
   const dt=Math.min(.1,(ms-antes)/1000), v=vista(), n=cuadroActual(); antes=ms;
   energia+=((n&1)-energia)*Math.min(1,dt*7);
   const m=seguirCara(v.movimiento?movimiento(ms/1000,energia,v.movimiento):null,dt,v.espejo), tres=v.modo==='3d' && !!vol && cuadros.length===4;
-  plano.style.visibility=tres?'hidden':''; if(vol) vol.lienzo.hidden=!tres;
+  const vivo=!!globalThis.salidaViva?.pintar(ms/1000,dt,tres);
+  plano.style.visibility=tres||vivo?'hidden':''; if(vol) vol.lienzo.hidden=!tres;
   if(tres){vol.dibujar(n,{giro:v.giro+(m?.giro??0),inclinacion:v.inclinacion+(m?.inclinacion??0),alza:m?.alza??0});ladear(vol.lienzo,m)}
-  else mover2D(plano,m);
+  else mover2D(plano,vivo?null:m);
 }
 requestAnimationFrame(paso); vigilar();

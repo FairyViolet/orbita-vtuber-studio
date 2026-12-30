@@ -50,6 +50,7 @@ export function pedir({motor, mensaje, personaje, anteriores = []}, avisar) {
   const contexto = anteriores.slice(-6).map(m => `${m.de === 'ia' ? 'Tú' : 'Usuario'}: ${String(m.texto).slice(0, 1500)}`).join('\n');
   const orden = `Eres la persona encargada del vestuario en Órbita, un estudio VTuber. Personaje activo: ${personaje}.
 Haz el cambio con las herramientas de orbita. Empieza con ver_vestuario. Si hay piezas, usa ajustar_capa o ajustar_grupo para el pelo, rasgos, ropa y accesorios. Para dibujos nuevos usa agregar_capa o agregar_prenda con un SVG siguiendo su guía. Comprueba cada cambio visual con ver_personaje y corrige lo que se vea mal.
+Si piden que el personaje hable, gesticule o reaccione en directo, usa actuar; eso no cambia su ropa ni sus capas.
 No uses otras herramientas ni modifiques archivos del proyecto. Responde en español, en una o dos frases sencillas, con lo que cambió.
 ${contexto ? '\nConversación anterior:\n' + contexto + '\n' : ''}\nPetición:\n${mensaje}\n`;
   const args = ARGS[motor](), porCmd = /\.cmd$/i.test(exe);

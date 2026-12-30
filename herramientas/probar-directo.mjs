@@ -81,7 +81,7 @@ try{
   await t.click('[data-modo=elevar]');await t.locator('#fuerza').fill('100');
   const a=await t.locator('#lienzo').boundingBox();
   for(let i=0;i<14;i++) await t.mouse.click(a.x+a.width/2,a.y+a.height*.5);
-  await t.click('[data-estilo=luna]');await t.click('#directo');
+  await t.click('[data-acabado="3d"]');await t.click('[data-estilo=luna]');await t.click('#directo');
   await t.waitForFunction(()=>document.getElementById('nota').textContent.startsWith('Guardado'));
   await o.waitForFunction(()=>relieve?.estilo==='luna');
   assert.ok(distinto(sinEsculpir,await captura(o,0,15))>300,'el relieve esculpido llega a OBS');

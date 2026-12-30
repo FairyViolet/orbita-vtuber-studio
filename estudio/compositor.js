@@ -25,15 +25,20 @@ function pintarTenido(x,o,img,dx,dy,w,h){
   }
   y.putImageData(d,0,0); x.drawImage(c,dx,dy,w,h);
 }
-function dibujarPieza(x,p,img){
+function dibujarPieza(x,p,img,maquillar,ajuste){
   x.save();
   x.translate(p.x,p.y); x.rotate((p.giro??0)*Math.PI/180);
   x.globalAlpha=p.opacidad??1;
   const alto=p.ancho*img.naturalHeight/img.naturalWidth;
   pintarTenido(x,p,img,-p.ancho/2,-alto/2,p.ancho,alto);
+  if(maquillar && p.archivo==='capas/'+p.id+'.png'){
+    x.scale(p.ancho/img.naturalWidth,p.ancho/img.naturalWidth);
+    maquillar(x,p.id,ajuste);
+  }
   x.restore();
 }
 function conjuntoIgual(v,c){
+  if(JSON.stringify(v.maquillaje)!==JSON.stringify(c.maquillaje))return false;
   if(!c.piezas) return true;
   const visibles=lista=>JSON.stringify((lista??[]).filter(p=>p.visible));
   return !!v.ocultarBase===!!c.ocultarBase && visibles(v.piezas)===visibles(c.piezas);
@@ -65,8 +70,24 @@ function filtro(o){
   return f==='hue-rotate(0deg) saturate(1) brightness(1)' ? 'none' : f;
 }
 function lienzo(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const perfilesMaquillaje=new Map();
+function perfilMaquillaje(id){
+  if(!perfilesMaquillaje.has(id)){
+    const perfil=new Promise(ok=>{
+      const s=document.createElement('script');
+      s.src='../personajes/'+id+'/capas/maquillaje.js';
+      s.onload=()=>{s.remove();ok(globalThis.maquilladores?.[id])};
+      s.onerror=()=>{s.remove();perfilesMaquillaje.delete(id);ok(null)};
+      document.head.append(s);
+    });
+    perfilesMaquillaje.set(id,perfil);
+  }
+  return perfilesMaquillaje.get(id);
+}
 async function componer(id,vest){
   const raiz='../personajes/'+id+'/', fallos=[];
+  const maquillar=vest?.maquillaje && await perfilMaquillaje(id);
+  if(vest?.maquillaje && !maquillar)fallos.push('capas/maquillaje.js');
   const traer=async ruta=>{
     const img=await cargarImagen(raiz+ruta);
     if(!img) fallos.push(ruta.split('?')[0]);
@@ -98,7 +119,7 @@ async function componer(id,vest){
       }
     };
     const plano=nombre=>{
-      for(const {p,img} of piezas) if(img && p.plano===nombre && posesCapa[p.estado]?.includes(n)) dibujarPieza(x,p,img);
+      for(const {p,img} of piezas) if(img && p.plano===nombre && posesCapa[p.estado]?.includes(n)) dibujarPieza(x,p,img,maquillar,vest.maquillaje);
     };
     plano('fondo'); vestir(zonasDetras);
     if(!base) return c;

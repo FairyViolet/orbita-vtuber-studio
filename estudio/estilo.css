@@ -129,8 +129,27 @@ dialog{background:#170916;color:inherit;border:2px solid var(--marco);border-rad
 @media(max-width:900px){main:has(#panel-capas:not([hidden]))>.win:first-child{position:sticky;top:0;z-index:3;height:35vh;min-height:180px}main:has(#panel-capas:not([hidden])) #escena{height:auto;flex:1}}
 
 /* Vista en directo y OBS */
+.laboratorio{margin:0 0 16px;border:1px solid var(--marco);background:var(--brillo);border-radius:10px;padding:0 12px}
+.laboratorio summary{margin:0;line-height:1.4;padding:11px 0;color:var(--sobre)}
+.laboratorio p{font-size:14px;margin:0 0 12px}.laboratorio small{margin-bottom:12px}
+.abrir-langcore{display:block;background:var(--laca);border:1px solid var(--marco);border-radius:10px;padding:10px;color:#fff;text-align:center;font-weight:600;text-decoration:none;min-height:44px}
+.abrir-langcore:hover{border-color:var(--chicle)}
 .fondos .vistas button{padding:5px 14px}.fondos .vistas button::before{content:none}
 #vista-centrar,#cara-centrar,#obs-salir,#obs-copiar,#obs-instalar{width:100%;margin-top:8px}
 #volumen{cursor:grab;touch-action:none}#volumen:active{cursor:grabbing}
 #panel-obs .direccion{user-select:all}
+#panel-tocador .muestras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}
+#panel-tocador button{font-size:14px;padding:8px 6px;overflow-wrap:anywhere}
+#panel-tocador #tonos{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#tonos button:before{content:'';display:inline-block;vertical-align:middle;border-radius:50%;margin-right:5px;width:13px;height:13px;background:var(--tono);box-shadow:inset 0 2px 4px #ffdfd777,0 0 0 1px #ffd3ea77}
+#panel-tocador button[aria-pressed=true]{border-color:var(--rosa)}
+#adornos button[aria-pressed=true]:before,#cosmeticos button[aria-pressed=true]:before{content:'✓ ';color:var(--oro)}
+#sin-accesorios{width:100%}
+@media(max-width:550px){nav button{min-width:0;flex:1;font-size:13px;padding-inline:0}nav svg{width:34px;height:34px}}
+@media(max-width:370px){nav button{font-size:11px}nav svg{width:30px;height:30px}}
 @media(max-width:900px){nav{gap:0}}
+
+/* Modo Vivo: el lienzo de la gráfica trabaja fuera de la vista y se copia al escenario y a la salida */
+.tela-viva{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none}
+#zona-vivo+h2{margin-top:24px}#vivo{width:100%}#vivo[aria-pressed=true]{border-color:var(--oro)}
+.chips button[aria-pressed=true]{border-color:var(--oro)}
