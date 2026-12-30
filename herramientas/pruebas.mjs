@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import readline from 'node:readline';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -325,4 +326,76 @@ test('el modo Vivo llega solo a la salida de OBS',async()=>{
   assert.deepEqual(await enviar({ParamAngleX:3,ParamMalo:'x',otro:1}),{oyen:1});
   await hasta('event: vivo\ndata: {"ParamAngleX":3}');
   corte.abort();
+});
+
+// ── Subir personajes ──
+// Un muñeco mínimo en .glb: cajas con huesos y formas de cara, escrito a mano para no depender de Blender.
+function glb({formas=['parpadeo','boca_abierta'],nombres=['Cara','Vestido','Pelo','Botas'],huesos=['cabeza','brazo_I','brazo_D','ojo_I','ojo_D','pelo_1'],...mas}={}){
+  const v=[];for(const x of [-1,1]) for(const y of [-1,1]) for(const z of [-1,1]) v.push(x*.2,y*.2,z*.2);
+  const caras=[0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3], bin=Buffer.concat([Buffer.from(new Float32Array(v).buffer),Buffer.from(new Uint16Array(caras).buffer),Buffer.from(new Float32Array(v.map(x=>x*.3)).buffer)]);
+  const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[...nombres,...huesos].map((_,i)=>i)}],buffers:[{byteLength:bin.length}],
+    bufferViews:[{buffer:0,byteOffset:0,byteLength:96},{buffer:0,byteOffset:96,byteLength:72},{buffer:0,byteOffset:168,byteLength:96}],
+    accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-.2,-.2,-.2],max:[.2,.2,.2]},{bufferView:1,componentType:5123,count:36,type:'SCALAR'},{bufferView:2,componentType:5126,count:8,type:'VEC3',min:[-.06,-.06,-.06],max:[.06,.06,.06]}],
+    materials:[{name:'gris',pbrMetallicRoughness:{baseColorFactor:[.5,.5,.5,1]}}],
+    meshes:nombres.map((n,i)=>({name:n,primitives:[{attributes:{POSITION:0},indices:1,material:0,...(!i && formas.length && {targets:formas.map(()=>({POSITION:2}))})}],...(!i && {extras:{targetNames:formas}})})),
+    nodes:[...nombres.map((n,i)=>({name:n,mesh:i,translation:[0,1.6-i*.5,0]})),...huesos.map(n=>({name:n,translation:[0,1.4,0]}))],...mas};
+  const relleno=(b,c)=>Buffer.concat([b,Buffer.alloc((4-b.length%4)%4,c)]), j=relleno(Buffer.from(JSON.stringify(json)),0x20), b=relleno(bin,0), n=x=>{const r=Buffer.alloc(4);r.writeUInt32LE(x);return r};
+  return Buffer.concat([Buffer.from('glTF'),n(2),n(28+j.length+b.length),n(j.length),Buffer.from('JSON'),j,n(b.length),Buffer.from('BIN\0'),b]);
+}
+function zip(archivos){
+  const partes=[], centro=[];let sitio=0;
+  for(const [nombre,d] of Object.entries(archivos)){
+    const n=Buffer.from(nombre), z=zlib.deflateRawSync(d), c=Buffer.alloc(30), k=Buffer.alloc(46);
+    c.writeUInt32LE(0x04034b50);c.writeUInt16LE(8,8);c.writeUInt32LE(z.length,18);c.writeUInt32LE(d.length,22);c.writeUInt16LE(n.length,26);
+    k.writeUInt32LE(0x02014b50);k.writeUInt16LE(8,10);k.writeUInt32LE(z.length,20);k.writeUInt32LE(d.length,24);k.writeUInt16LE(n.length,28);k.writeUInt32LE(sitio,42);
+    partes.push(c,n,z);centro.push(k,n);sitio+=30+n.length+z.length;
+  }
+  const m=Buffer.concat(centro), f=Buffer.alloc(22);f.writeUInt32LE(0x06054b50);f.writeUInt16LE(Object.keys(archivos).length,10);f.writeUInt32LE(m.length,12);f.writeUInt32LE(sitio,16);
+  return Buffer.concat([...partes,m,f]);
+}
+test('subida: explica lo que falta en un modelo 3D y rechaza lo que no se puede abrir',async()=>{
+  const {revisar}=await import('./personaje.mjs');
+  const bien=revisar(glb(),'a.glb');
+  assert.deepEqual([bien.errores,bien.faltan],[[],[]]);assert.deepEqual(bien.datos.piezas.map(p=>p.id),['cara','vestido','pelo','botas']);
+  assert.match(revisar(glb({formas:['parpadeo']}),'a.glb').faltan.join(),/Abrir la boca/);
+  assert.equal(revisar(glb({formas:[],huesos:[]}),'a.glb').faltan.length,4);
+  assert.deepEqual(revisar(glb({formas:[],nombres:['ojos_abiertos','ojos_cerrados','boca_cerrada','boca_abierta']}),'a.glb').faltan,[]);
+  for(const [x,e] of [[{extensionsRequired:['KHR_draco_mesh_compression']},/sin comprimir/],[{images:[{uri:'https://x.y/z.png'}]},/archivos aparte/]]) assert.match(revisar(glb(x),'a.glb').errores.join(),e);
+  assert.throws(()=>revisar(Buffer.from('no soy un modelo 3D de verdad'),'a.glb'),/no es un \.glb/);
+  assert.throws(()=>revisar(glb().subarray(0,300),'a.glb'),/incompleto/);
+  assert.throws(()=>revisar(zip({'../fuera.png':Buffer.from('x')}),'a.zip'),/ruta no permitida/);
+  assert.throws(()=>revisar(zip({'a.png':Buffer.from('x')}),'a.zip'),/Falta personaje\.json/);
+});
+test('subida 3D: crea el personaje, se retoca, cambia de versión y vuelve atrás',async()=>{
+  const {subir,version}=await import('./personaje.mjs'), {sacarDeLista}=await import('./vestuario.mjs'), {fotografiar}=await import('./captura.mjs');
+  const r=await subir(glb(),'muñeco.glb',{nombre:'Muñeco de prueba',procedencia:'Prueba'}), id=r.personaje, dir=path.join(TMP,'personajes',id);
+  assert.equal(id,'muneco-de-prueba');assert.match(fs.readFileSync(path.join(TMP,'personajes/mis-personajes.js'),'utf8'),/"muneco-de-prueba": "Muñeco de prueba"/);
+  const fotos=()=>['reposo','habla','parpadeo','habla-parpadeo'].map(n=>fs.readFileSync(path.join(dir,'png',n+'.png'))), antes=fotos();
+  assert.ok(antes.slice(1).every(b=>!b.equals(antes[0])),'las poses deben ser distintas');assert.equal(antes[0].readUInt32BE(20),2200);
+  assert.ok(leer(id).modelo.encuadre.ojos[1]<leer(id).modelo.encuadre.boca[1]);
+  aplicar(id,'modelo-pieza',{pieza:'vestido',color:'#FF0000'});aplicar(id,'modelo-pieza',{piezas:['pelo','botas'],visible:false});
+  await fotografiar(id);assert.ok(!fotos()[0].equals(antes[0]));
+  aplicar(id,'guardar-conjunto',{nombre:'Rojo'});
+  const a=aplicar(id,'agregar-accesorio',{nombre:'Cruz',datos:glb(),hueso:'cabeza',y:999});assert.equal(a.vestuario.modelo.accesorios[0].y,150);
+  assert.equal(aplicar(id,'usar-conjunto',{conjunto:'rojo'}).vestuario.modelo.accesorios[0].visible,false);
+  for(const [op,d] of [['modelo-pieza',{pieza:'constructor'}],['modelo-pieza',{pieza:'pelo',color:'red'}],['modelo-aspecto',{luz:'x'}],['ajustar-accesorio',{accesorio:'cruz',hueso:'toString'}],['modelo-version',{archivo:process.execPath}]]) assert.throws(()=>aplicar(id,op,d));
+  const n=await version(id,glb({nombres:['Cara','Vestido','Capa']}),'v2.glb'), m=n.vestuario.modelo;
+  assert.equal(m.archivo,'modelo/cuerpo-v2.glb');assert.equal(m.piezas.vestido.color,'#ff0000');assert.match(n.avisos[0],/pelo, botas/);assert.equal(m.accesorios.length,1);
+  assert.equal(aplicar(id,'deshacer').vestuario.modelo.archivo,'modelo/cuerpo.glb');
+  await assert.rejects(version('iris',glb(),'x.glb'),/Solo los personajes 3D/);
+  sacarDeLista(id);assert.ok(fs.existsSync(dir));assert.throws(()=>sacarDeLista('luma'),/que has subido/);
+});
+test('subida por capas: crea el personaje y dice qué capa falta',async()=>{
+  const {subir,revisar}=await import('./personaje.mjs'), v=leer('iris'), archivos={}, capas=v.piezas.filter(p=>p.visible && ['Rostro','Ojos','Boca'].includes(p.grupo)).map((p,i)=>{
+    const archivo=`capas/${i}.png`;archivos['mi/'+archivo]=fs.readFileSync(path.join(TMP,'personajes/iris',p.archivo));
+    return {archivo,nombre:p.nombre,grupo:p.grupo,plano:p.plano,estado:p.estado,x:p.x,y:p.y,ancho:p.ancho};
+  });
+  const paquete=lista=>zip({...archivos,'mi/personaje.json':Buffer.from(JSON.stringify({tipo:'capas',nombre:'Por capas',autoria:'Prueba',lienzo:[1254,1254],capas:lista}))});
+  assert.match(revisar(paquete(capas.filter(c=>c.estado!=='cerrados')),'a.zip').faltan.join(),/ojos cerrados/);
+  assert.match(revisar(paquete([{...capas[0],archivo:'capas/no.png'}]),'a.zip').errores.join(),/Falta el dibujo/);
+  const antes=fs.readdirSync(path.join(TMP,'personajes')).length;
+  await assert.rejects(subir(paquete([{...capas[0],grupo:'Inventado'}]),'a.zip'),/Valor incorrecto/);
+  assert.equal(fs.readdirSync(path.join(TMP,'personajes')).length,antes,'un fallo no deja carpetas a medias');
+  const r=await subir(paquete(capas),'a.zip');assert.equal(r.personaje,'por-capas');assert.deepEqual(r.informe.faltan,[]);
+  assert.equal(leer('por-capas').piezas.length,capas.length);assert.ok(fs.statSync(path.join(TMP,'personajes/por-capas/png/reposo.png')).size>20000);
 });

@@ -6,7 +6,7 @@ function conectarEstudio(){
     if(enviando) return;
     enviando=true;
     for(;;){
-      const escena={...directo,fondo:ui('fondo-obs').checked?ui('escena').dataset.fondo:''};
+      const escena={...directo,...(vest?.modelo && {modo:'2d'}),fondo:ui('fondo-obs').checked?ui('escena').dataset.fondo:''};
       const e={personaje:ui('modelo').value,pose,parpadeo:ui('auto').checked,cuadro:estadoActual(),escena,vivo:!!globalThis.vivo?.pinta}, t=JSON.stringify(e);
       if(t===ultimo) break;
       ultimo=t;

@@ -12,6 +12,7 @@ const IDS={eye_sclera:'sclera',eye_pupil:'pupil',eye_iris:'iris',eye_highlight_m
 export const media=lista=>[0,1].map(i=>lista.reduce((s,p)=>s+[p.x,p.y][i],0)/lista.length);
 
 export function faltaPara(v){
+  if(v?.modelo) return []; // un personaje 3D se mueve entero (modelo3d.mjs); lo que le falte lo explica modelo-datos.mjs
   const p=v?.piezas ?? [], hay=(grupo,...estados)=>p.some(x=>x.grupo===grupo && (!estados.length || estados.includes(x.estado)));
   const faltan=[[hay('Rostro'),'la cara'],[hay('Ojos','abiertos'),'los ojos abiertos'],[hay('Ojos','cerrados','parpadeo','ambos'),'los ojos cerrados'],[hay('Boca','silencio','reposo'),'la boca cerrada'],[hay('Boca','hablando','habla'),'la boca abierta']].filter(x=>!x[0]).map(x=>x[1]);
   return faltan;

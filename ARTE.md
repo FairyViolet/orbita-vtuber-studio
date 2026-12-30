@@ -17,8 +17,10 @@ Puedes verlos y probar Órbita con ellos en tu equipo. Para cualquier otro uso, 
 
 Ember, Volt, Mint, Silver, Stella, Kuro, Bob y Twin son de [Zeikar](https://github.com/zeikar/iki), con [licencia MIT](licencias/MIT-iki.txt). También lo son el cuerpo, la chaqueta, la falda y las botas de Iris · Luna anime, que vienen de Ember. Conserva el aviso de su licencia.
 
+La muñeca de ejemplo de `plantillas/personaje-3d/` está hecha con código y tiene la misma licencia que Órbita, [AGPL-3.0](LICENSE).
+
 Las tipografías y las demás piezas de otras personas tienen su propia licencia en [CREDITOS.md](CREDITOS.md).
 
 ---
 
-**English summary.** The code is AGPL-3.0. The characters Luma and Iris, and the artwork listed above, are © 2026 FairyViolet, all rights reserved: you may view them and try Órbita with them locally, but any other use needs permission. The eight characters by Zeikar, and the parts of Iris · Luna anime taken from Ember, are MIT.
+**English summary.** The code is AGPL-3.0. The characters Luma and Iris, and the artwork listed above, are © 2026 FairyViolet, all rights reserved: you may view them and try Órbita with them locally, but any other use needs permission. The eight characters by Zeikar, and the parts of Iris · Luna anime taken from Ember, are MIT. The sample 3D doll in `plantillas/personaje-3d/` is AGPL-3.0.

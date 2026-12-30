@@ -1,5 +1,7 @@
 # Reporte de skills y herramientas · Órbita
 
+**Personajes 3D, 30/12/2026.** Skills propias del proyecto en `.agents/skills/`, la ruta que [lee Codex](https://learn.chatgpt.com/docs/build-skills.md): `orbita-disenar-personaje`, `orbita-personaje-3d`, `orbita-personaje-capas` y `orbita-retocar-personaje`. En Codex se eligen con `$` o `/skills`. Claude no mira esa ruta por su cuenta: [CLAUDE.md](../CLAUDE.md) le indica que las lea. No se ha comprobado todavía con una sesión real de Codex. Nuevas copias locales, sin instalar paquetes: three.js 0.188.0 y @pixiv/three-vrm 3.7.0 (MIT), unidas en [un archivo](../estudio/modelo3d/LICENCIAS.md). Blender 5 es opcional: solo hace falta para esculpir.
+
 **Novena entrega, 30/12/2026.** Ocho personajes de [iki](https://github.com/zeikar/iki) (MIT, revisión `48c11c7`). Las capas se extrajeron con Python, NumPy y OpenCV en una máquina aparte, y con ellas se dibujó Iris · Luna anime. Sin instalaciones ni dependencias nuevas en Órbita.
 
 **Octava entrega, 30/12/2026.** El modo Vivo incluye copias locales de banana-live2d-player 0.18.0 (AGPL-3.0) y MediaPipe tasks-vision 0.10.35 (Apache-2.0), sin instalar paquetes. Se leyó el código antes de usarlo y no hizo peticiones a internet en las pruebas. [Versiones, licencias y reconstrucción](../estudio/vivo/LICENCIAS.md). El modo Vivo solo usa el motor. La aplicación completa de LangCore (`estudio/langcore-app/`, AGPL-3.0) la incluyó Codex como ventana aparte, sin sus personajes.

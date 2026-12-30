@@ -15,3 +15,7 @@ personajes/*/exportados/
 personajes/*/.editando/
 *.tmp
 /renders/
+
+# Trabajo en curso de personajes nuevos: es arte de Iris y pesa. Publicarlo es decisión suya.
+/taller/
+__pycache__/

@@ -143,9 +143,10 @@ export async function cargarMotor(){
   return motor;
 }
 // Lo que obliga a montar de nuevo. Visibilidad y opacidad se cambian al vuelo, salvo en el pelo, que se solapa.
-export const firmar=(id,v)=>JSON.stringify([id,v.maquillaje,v.piezas.map(({visible,opacidad,nombre,procedencia,...p})=>p.grupo==='Cabello'?[p,visible,opacidad]:p),(v.puesto ?? []).map(p=>v.prendas[p])]);
+export const firmar=(id,v)=>v.modelo?JSON.stringify([id,v.modelo.archivo,v.modelo.acabado,(v.modelo.accesorios ?? []).map(a=>[a.id,a.archivo,a.hueso])]):JSON.stringify([id,v.maquillaje,v.piezas.map(({visible,opacidad,nombre,procedencia,...p})=>p.grupo==='Cabello'?[p,visible,opacidad]:p),(v.puesto ?? []).map(p=>v.prendas[p])]);
 export async function montarCuerpo(id,v,w=LADO,h=LADO){
   await cargarMotor();
+  if(v.modelo) return (await import('./modelo3d.mjs')).montarModelo(id,v,w,h);
   const maquillar=v.maquillaje && await perfilMaquillaje(id);
   const raiz='../personajes/'+id+'/', imagenes=new Map(), medidas=new Map();
   const todas=[...v.piezas,...(v.puesto ?? []).map(p=>v.prendas[p] && {...v.prendas[p],id:'prenda:'+p}).filter(Boolean)];

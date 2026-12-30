@@ -6,7 +6,8 @@
   const q=new URLSearchParams(location.search), id=q.get('id'), clave=q.get('clave');
   const enviar=(nombre,cuerpo)=>fetch('/entrega/'+clave+'/'+nombre,{method:'POST',body:cuerpo});
   try{
-    const vest=await leerVestuario(id), {cuadros,fallos}=await componer(id,vest);
+    const vest=await leerVestuario(id), vueltas={frente:[0],perfil:[90],espalda:[180],vueltas:[0,45,90,180]}[q.get('vista')];
+    const {cuadros,fallos=[],encuadre}=vest?.modelo?await (await import('./modelo3d.mjs')).fotografiar(id,vest,vueltas):await componer(id,vest);
     const png=(c,tipo='image/png')=>new Promise(ok=>c.toBlob(ok,tipo,.88));
     if(q.get('modo')==='exportar'){
       for(const [i,c] of cuadros.entries()) await enviar(archivos[i]+'.png',await png(c));
@@ -14,11 +15,13 @@
       const lado=1000, hoja=lienzo(lado,lado), x=hoja.getContext('2d');
       x.fillStyle=q.get('fondo')==='oscuro'?'#17132F':'#d9d4ea'; x.fillRect(0,0,lado,lado);
       const elegido=archivos.indexOf(q.get('estado'));
-      if(elegido>=0) x.drawImage(cuadros[elegido],0,0,lado,lado);
-      else cuadros.forEach((c,i)=>x.drawImage(c,i%2*lado/2,(i>>1)*lado/2,lado/2,lado/2));
+      const poner=(c,X,Y,L)=>{const k=L/Math.max(c.width,c.height);x.drawImage(c,X+(L-c.width*k)/2,Y+L-c.height*k,c.width*k,c.height*k)};
+      if(cuadros.length===1) poner(cuadros[0],0,0,lado);
+      else if(elegido>=0 && !vueltas) poner(cuadros[elegido],0,0,lado);
+      else cuadros.forEach((c,i)=>poner(c,i%2*lado/2,(i>>1)*lado/2,lado/2));
       await enviar('vista.jpg',await png(hoja,'image/jpeg'));
     }
-    await enviar('fin',JSON.stringify({fallos}));
+    await enviar('fin',JSON.stringify({fallos,encuadre}));
   }catch(e){await enviar('fin',JSON.stringify({error:String(e)}))}
 })();
 </script></html>

@@ -41,7 +41,7 @@ function dibujarPieza(x,p,img,maquillar,ajuste){
 const esAlto=(W,H)=>H>W*1.3;
 function encuadrar(v,modo,W,H,w,h){
   const centro=g=>{const l=(v?.piezas ?? []).filter(p=>p.grupo===g && (g!=='Ojos' || p.estado==='abiertos'));return l.length?[0,1].map(i=>l.reduce((s,p)=>s+(i?p.y:p.x),0)/l.length):null};
-  const ojos=centro('Ojos'), boca=centro('Boca');
+  const ojos=v?.modelo?.encuadre?.ojos ?? centro('Ojos'), boca=v?.modelo?.encuadre?.boca ?? centro('Boca');
   if(!['medio','busto'].includes(modo) || !esAlto(W,H) || !ojos || !boca || !w || !h) return '';
   const d=Math.max(H*.015,boca[1]-ojos[1]), y0=Math.max(0,ojos[1]-4.6*d), y1=Math.min(H,boca[1]+(modo==='busto'?5:12)*d);
   const k0=Math.min(w/W,h/H), k=Math.max(k0,Math.min(h/(y1-y0),w/((modo==='busto'?8:10)*d)));
@@ -54,6 +54,7 @@ function enCuadrado(c,L=1254){
 }
 function conjuntoIgual(v,c){
   if(JSON.stringify(v.maquillaje)!==JSON.stringify(c.maquillaje))return false;
+  if(c.modelo && JSON.stringify([v.modelo?.piezas,v.modelo?.accesorios,v.modelo?.luz])!==JSON.stringify([c.modelo.piezas,c.modelo.accesorios,c.modelo.luz])) return false;
   if(!c.piezas) return true;
   const visibles=lista=>JSON.stringify((lista??[]).filter(p=>p.visible));
   return !!v.ocultarBase===!!c.ocultarBase && visibles(v.piezas)===visibles(c.piezas);
@@ -110,7 +111,7 @@ async function componer(id,vest){
   };
   const piezas=await Promise.all((vest?.piezas??[]).filter(p=>p.visible).map(async p=>({p,img:await traer(p.archivo)})));
   const capas=vest?.ocultarBase ? {} : vest?.capas ?? {};
-  const bases=vest?.ocultarBase ? Array(4).fill(await traer('png/reposo.png')) : await Promise.all(archivos.map(n=>traer('png/'+n+'.png')));
+  const bases=vest?.ocultarBase ? Array(4).fill(await traer('png/reposo.png')) : await Promise.all(archivos.map(n=>traer('png/'+n+'.png'+(vest?.modelo?.foto?'?v='+vest.modelo.foto:''))));
   const mascara=capas.cabeza && await traer(capas.cabeza);
   const cuerpo=capas.cuerpo && await traer(capas.cuerpo);
   const tintes=[];

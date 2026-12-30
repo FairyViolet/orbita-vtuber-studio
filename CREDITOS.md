@@ -14,6 +14,8 @@ Comprobado el 30/12/2026 en los archivos de licencia de cada proyecto.
 | [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio), revisión `4016a01`, adaptado para cargar los personajes de Órbita | Misakago y colaboradores | [AGPL-3.0](estudio/langcore-app/LICENSE.txt) | `estudio/langcore-app/` |
 | holo-card-3d, dentro de LangCore | Colaboradores de holo-card-3d | [MIT](licencias/MIT-holo-card-3d.txt) | `estudio/langcore-app/` |
 | Ember, Volt, Mint, Silver, Stella, Kuro, Bob y Twin, personajes de [iki](https://github.com/zeikar/iki), revisión `48c11c7`. Ember es también el cuerpo de Iris · Luna anime | Zeikar | [MIT](licencias/MIT-iki.txt) | `personajes/ember/` y las otras siete carpetas, `personajes/luna-anime/` |
+| [three.js](https://github.com/mrdoob/three.js) 0.188.0 | Autores de three.js | [MIT](licencias/MIT-three.txt) | `estudio/modelo3d/` |
+| [three-vrm](https://github.com/pixiv/three-vrm) 3.7.0 | pixiv Inc. | [MIT](licencias/MIT-three-vrm.txt) | `estudio/modelo3d/` |
 | [React](https://github.com/facebook/react) 19.3.1 | Meta y colaboradores | [MIT](licencias/MIT-react.txt) | `estudio/langcore-app/` |
 | [Lucide](https://github.com/lucide-icons/lucide) 0.577.0, iconos | Colaboradores de Lucide; partes de Feather, de Cole Bemis | [ISC y MIT](licencias/ISC-lucide.txt) | `estudio/langcore-app/` |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 4.3.5 | Tailwind Labs | [MIT](licencias/MIT-tailwindcss.txt) | `estudio/langcore-app/` |
@@ -37,6 +39,7 @@ La ventana de LangCore se reconstruye con [compilar-langcore.mjs](herramientas/c
 ## Inspiración y referencias, sin copiar nada suyo
 
 - [lily-live2d](https://github.com/vivianhaydon/lily-live2d), de vivianhaydon. Su personaje Lily tiene licencia CC BY-NC-ND 4.0 (con crédito, sin uso comercial ni versiones modificadas) y sus herramientas, AGPL-3.0.
+- [dallaegames](https://www.youtube.com/shorts/qD48VnZ99pQ), por su método para esculpir personajes 3D con código y compararlos con el dibujo. No se usa nada suyo.
 - veadotube, PNGTube Remix, AIRI y obs-web, como ideas para el mando y la app.
 
 ## Arte de los personajes

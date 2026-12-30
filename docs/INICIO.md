@@ -1,5 +1,7 @@
 # Órbita · Inicio y relevo para Claude y Codex
 
+**30/12/2026 · Subir personajes y modelos 3D.** El estudio acepta un `.glb`, un `.vrm` o un `.zip` de capas, explica qué falta y deja seguir retocándolo. Reglas en [CREAR-PERSONAJE.md](CREAR-PERSONAJE.md) y [ESTILO-PERSONAJES.md](ESTILO-PERSONAJES.md), cuatro skills en `.agents/skills/` y una [plantilla de Blender](../plantillas/personaje-3d/) con una muñeca de ejemplo. **Sin verificar:** la gráfica, el OBS y el Blender de Iris, y una sesión real de Codex con las skills. **Siguiente paso:** diseñar el personaje de Iris con `orbita-disenar-personaje`.
+
 **30/12/2026 · Seguimiento completo con iPhone.** Antes se usaban 5 datos del teléfono; ahora los 52 gestos, con mirada, cejas, guiños, sonrisa, boca gradual, lengua y torso. Se añade VTube Studio como aplicación. Pruebas en Linux con un iPhone simulado: 21 de 21 en Node, `probar-directo` y un recorrido del modo Vivo con las dos aplicaciones y la salida de OBS. **Sin verificar:** un iPhone real, el wifi de Windows y el sentido de los giros de iFacialMocap.
 
 **30/12/2026 · Novena entrega.** Cuerpo entero: encuadres Entero, Medio y Busto en el estudio y en OBS, brazos y ropa en el modo Vivo, ocho personajes libres por capas y el primer boceto de [Iris · Luna anime](../personajes/luna-anime/README.md).
@@ -44,6 +46,8 @@ La voz usa amplitud RMS, no fonemas. Umbral inicial: 2 %; retención de boca abi
 
 **Modo Vivo.** [vivo-armado.mjs](../estudio/vivo-armado.mjs) deduce la función de cada capa por su grupo, plano, estado y nombre, sin reglas para un personaje concreto. [vivo.js](../estudio/vivo.js) prepara las imágenes (solapa los mechones, rellena la nuca, quita motas, sin tocar el arte), mueve los valores y copia el resultado al panel y a la salida. El motor de terceros está en [estudio/vivo/](../estudio/vivo/LICENCIAS.md). Usa un temporizador, no `requestAnimationFrame`. Necesita el servidor; sin él, el estudio PNG funciona igual y la sección no aparece. Las IA lo mueven con la herramienta `actuar`, por `/api/actuar`, solo desde este PC: el móvil no puede.
 
+**Personajes 3D.** El vestuario lleva `modelo`: archivo, piezas retocadas, accesorios, luz y acabado. [modelo-datos.mjs](../estudio/modelo-datos.mjs) revisa el archivo y reparte las piezas; lo comparten Node y el navegador. [modelo3d.mjs](../estudio/modelo3d.mjs) tiene la misma interfaz que el cuerpo por capas, así que voz, cámara, iPhone, gestos y OBS son los del modo Vivo. [personaje.mjs](../herramientas/personaje.mjs) da de alta desde la app, el MCP o la terminal, y [mis-personajes.js](../personajes/mis-personajes.js) guarda la lista. Los cuatro PNG se rehacen solos unos segundos después de cada retoque, con el navegador invisible. Las versiones del modelo se acumulan en `personajes/<id>/modelo/` y nunca se sobrescriben. El móvil no puede subir ni retocar piezas.
+
 **Mando.** El estudio manda siempre: el mando envía órdenes (`pose`, `hablar`, `parpadeo`) por `/api/mando` y el estudio las recibe por `/api/eventos` y devuelve su estado por `/api/pose`. «Hablar» se repite cada 0,5 s mientras se pulsa; si deja de llegar, la boca se cierra a los 1,5 s. La ropa usa el mismo camino de escritura de siempre.
 
 **Móvil.** Es un segundo servidor, cerrado hasta pulsar **Conectar móvil**, en la dirección privada del PC. Exige un código aleatorio nuevo en cada conexión. Solo entrega el mando y los dibujos, y solo admite poner, quitar, usar conjunto y deshacer. No permite micrófono, IA, exportar ni borrar. Va por HTTP sin cifrar: es para el wifi de casa. No amplíes esos permisos sin acordarlo con Iris.
@@ -80,6 +84,10 @@ node --check estudio/tocador.js
 node --check relieve/capas2d.js
 node --check estudio/volumen.js
 node --check estudio/directo.js
+node --check estudio/personaje3d.js
+node --check estudio/modelo3d.mjs
+node --check estudio/modelo-datos.mjs
+node --check herramientas/personaje.mjs
 node --check estudio/salida.js
 node --check relieve/relieve.js
 node --test herramientas/pruebas.mjs
@@ -126,6 +134,10 @@ Añade una entrada cuando cambie el estado del proyecto:
 > **Decisiones o bloqueos:** … · **Siguiente acción:** …
 
 ## Registro
+
+**30/12/2026 · Subir personajes y modelos 3D.** Iris pidió pasar a reglas y skills el método del Short de dallaegames para que Codex genere el personaje, y que la app lo reciba y permita seguir cambiándolo. Archivos nuevos: `estudio/modelo3d.mjs`, `modelo-datos.mjs`, `personaje3d.js`, `modelo3d/`, `herramientas/personaje.mjs`, `esculpir.mjs`, `plantillas/personaje-3d/`, `personajes/mis-personajes.js`, dos documentos y las skills. Cambian `vestuario.mjs` (operaciones `modelo-*` y accesorios), `captura.mjs` (fotos y vistas alrededor; los lienzos altos ya no salen aplastados), `servidor.mjs`, `archivos.mjs`, `mando.mjs`, `orbita-mcp.mjs`, `ia.mjs`, `vivo.js`, `vivo-cuerpo.mjs`, `vivo-armado.mjs`, `compositor.js`, `directo.js`, `conexion.js`, `editor.js`, `index.html` y `estilo.css`.
+
+Pruebas (Linux, gráfica simulada): 25 de 25 en Node, `probar-capas`, `probar-directo` y `probar-relieve`; subida desde la ventana, color, acabado, guiño, saludo, giro con el ratón, accesorio y salida de OBS con la muñeca de ejemplo; un VRM de muestra de pixiv; la plantilla con el módulo de Blender 5.3.1 y la comparación con un dibujo. **Límites:** las piernas no caminan, no se reproducen animaciones del archivo y el tocador no actúa sobre modelos 3D.
 
 **30/12/2026 · Unión de cuerpo entero e iPhone.** El seguimiento nuevo del iPhone y la novena entrega están juntos. Iris · Luna anime sigue a un teléfono simulado: cabeza, torso, mirada, cejas, boca y guiños, también en la salida de OBS. Acercarse a la cámara web agranda ahora al personaje menos, para que el pelo no toque el borde. Pruebas: 22 de 22 en Node, `probar-directo`, `probar-capas` y el recorrido del iPhone simulado. El iPhone no mide brazos ni piernas: los brazos se mueven con los gestos. **Sin verificar:** iPhone real y el PC de Iris.
 

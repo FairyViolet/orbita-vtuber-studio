@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {RAIZ, leer, identificador} from './vestuario.mjs';
+import {RAIZ, leer, identificador, guardarPng, anotarFoto} from './vestuario.mjs';
 import {servirArchivo, esLocal, cuerpo} from './archivos.mjs';
 
 export function navegador() {
@@ -19,7 +19,7 @@ export function navegador() {
   return f;
 }
 async function capturar(id, consulta) {
-  leer(id);
+  const en3D = !!leer(id).modelo;
   const clave = randomUUID(), perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'orbita-')), recibido = {};
   const exe = navegador();
   let proceso, reloj;
@@ -35,13 +35,13 @@ async function capturar(id, consulta) {
           recibido[nombre] = await cuerpo(req, 40e6); res.writeHead(204).end();
           if (nombre !== 'fin') return;
           const fin = JSON.parse(recibido.fin); delete recibido.fin;
-          fin.error ? mal(new Error(fin.error)) : ok({imagenes: recibido, fallos: fin.fallos});
+          fin.error ? mal(new Error(fin.error)) : ok({imagenes: recibido, ...fin});
         } catch (e) { mal(e); }
       });
       servidor.on('error', mal);
       servidor.listen(0, '127.0.0.1', () => {
         const url = `http://127.0.0.1:${servidor.address().port}/estudio/captura.html?${new URLSearchParams({id, clave, ...consulta})}`;
-        proceso = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--no-proxy-server', `--user-data-dir=${perfil}`,
+        proceso = spawn(exe, ['--headless=new', ...(en3D ? ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--no-proxy-server', `--user-data-dir=${perfil}`,
           ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), url], {stdio: 'ignore', windowsHide: true});
         proceso.on('error', mal);
         reloj = setTimeout(() => mal(new Error('El navegador no respondió en 45 segundos.')), 45000);
@@ -53,8 +53,8 @@ async function capturar(id, consulta) {
     try { fs.rmSync(perfil, {recursive: true, force: true, maxRetries: 5, retryDelay: 200}); } catch {}
   }
 }
-export async function ver(id, {estado = 'todos', fondo = 'claro'} = {}) {
-  const r = await capturar(id, {modo: 'ver', estado, fondo});
+export async function ver(id, {estado = 'todos', fondo = 'claro', vista = ''} = {}) {
+  const r = await capturar(id, {modo: 'ver', estado, fondo, vista});
   return {jpg: r.imagenes['vista.jpg'], fallos: r.fallos};
 }
 export async function exportar(id, nombre) {
@@ -65,4 +65,18 @@ export async function exportar(id, nombre) {
   fs.mkdirSync(destino, {recursive: true});
   for (const [n, datos] of Object.entries(r.imagenes)) fs.writeFileSync(path.join(destino, n), datos);
   return path.relative(RAIZ, destino).split(path.sep).join('/');
+}
+// Rehace los cuatro PNG del personaje a partir de su modelo 3D o de sus capas.
+const POSES = ['reposo.png', 'habla.png', 'parpadeo.png', 'habla-parpadeo.png'];
+export async function fotografiar(id) {
+  const r = await capturar(id, {modo: 'exportar'});
+  if (r.fallos.length || POSES.some(n => !r.imagenes[n])) throw new Error('No pude fotografiar al personaje: ' + (r.fallos.join(', ') || 'faltan poses'));
+  for (const n of POSES) guardarPng(id, n, r.imagenes[n]);
+  if (r.encuadre) anotarFoto(id, r.encuadre);
+}
+// Mientras Iris mueve un control llegan muchos cambios seguidos: la foto se hace una vez, al parar.
+const esperas = new Map(); let cola = Promise.resolve();
+export function fotoPronto(id, ms = 2500) {
+  clearTimeout(esperas.get(id));
+  esperas.set(id, setTimeout(() => { esperas.delete(id); cola = cola.then(() => fotografiar(id)).catch(e => console.error('Foto de ' + id + ': ' + e.message)); }, ms));
 }

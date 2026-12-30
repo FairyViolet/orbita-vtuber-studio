@@ -92,6 +92,7 @@ const aviso=t=>{$('nota').textContent=t};
 async function preparar(nuevo){
   const mio=++turno, v=await leerVestuario(nuevo).catch(()=>null), faltan=faltaPara(v);
   if(mio!==turno) return false;
+  if(v?.modelo) throw new Error(`${personajes[nuevo] ?? nuevo} es un modelo 3D: Capas 2D es para personajes dibujados por capas`);
   if(!v || faltan.length){id='';throw new Error((personajes[nuevo] ?? 'Este dibujo')+' no tiene las capas necesarias'+(faltan.length?': faltan '+faltan.join(', '):'')+'. Usa Ilustración 2D.')}
   const b=await cargarImagen('../personajes/'+nuevo+'/png/reposo.png'), W=b?.naturalWidth ?? 1254, H=b?.naturalHeight ?? 1254, k=1254/Math.max(W,H), dx=(1254-W*k)/2, dy=1254-H*k;
   // Los personajes de cuerpo entero se encajan en el cuadrado del taller, apoyados abajo.

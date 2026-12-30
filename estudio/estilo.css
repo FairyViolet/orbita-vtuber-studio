@@ -153,3 +153,10 @@ dialog{background:#170916;color:inherit;border:2px solid var(--marco);border-rad
 .tela-viva{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none}
 #zona-vivo+h2{margin-top:24px}#vivo{width:100%}#vivo[aria-pressed=true]{border-color:var(--oro)}
 .chips button[aria-pressed=true]{border-color:var(--oro)}
+
+/* Subir personajes y piezas 3D */
+#subida{margin:-10px 0 22px}#abrir-subida,#sacar-personaje{width:100%}#sacar-personaje{margin-top:10px;font-size:14px}#ropa-3d{margin-top:16px}#zona-subida{border:1px solid var(--linea);border-radius:10px;padding:2px 12px 12px;margin-top:8px}
+.informe{font-size:14px;color:var(--texto);margin-top:10px;overflow-wrap:anywhere}.informe p{margin:0 0 6px;white-space:pre-line}.informe li{margin:0 0 6px 18px}.informe ul{margin:0;padding:0}.informe .fallo{color:#ff9db4}
+#capas-3d fieldset{border:0;margin:0;padding:0;min-width:0}.pila{max-height:290px;overflow:auto;scrollbar-gutter:stable;margin:10px 0;border-block:1px solid var(--linea);padding:4px 0}
+#capas-3d label{margin-top:10px}#capas-3d .chips{margin-bottom:8px}label.color{display:flex;align-items:center;justify-content:space-between}input[type=color]{width:64px!important;height:40px;padding:3px!important;cursor:pointer}
+input[type=file]{font-size:14px!important}

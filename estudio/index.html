@@ -52,12 +52,20 @@
     <button data-fondo="radio" aria-pressed="true">Radio lunar</button>
     <button data-fondo="clasico" aria-pressed="false">Clásico</button>
   </div>
-  <div role="group" aria-label="Vista del personaje" class="vistas"><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
+  <div role="group" aria-label="Vista del personaje" class="vistas" data-solo-2d><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
   <div role="group" aria-label="Encuadre del personaje" class="vistas" id="encuadres" hidden><button data-encuadre="entero">Entero</button><button data-encuadre="medio">Medio</button><button data-encuadre="busto">Busto</button></div>
   <label><input type="checkbox" id="fondo-obs"> Incluir fondo en OBS</label>
 </div></section>
 <aside class="win"><div class="win__bar"><span id="titulo-panel"></span></div><div class="win__body">
 <label id="elegir-personaje">Personaje<select id="modelo"></select></label>
+<div class="con-servidor" id="subida"><button id="abrir-subida" aria-expanded="false" aria-controls="zona-subida">＋ Subir personaje</button>
+<div id="zona-subida" hidden><form id="subir-personaje">
+<label>Modelo 3D (.glb o .vrm) o capas en un .zip<input type="file" name="archivo" accept=".glb,.vrm,.zip" required></label>
+<label>Nombre<input name="nombre" maxlength="60" required></label>
+<label>Origen y permiso de uso<input name="procedencia" maxlength="300" placeholder="Por ejemplo: diseño propio, hecho con Codex"></label>
+<button class="principal">Revisar y subir</button></form>
+<div id="informe-subida" class="informe" role="status"></div>
+<button id="sacar-personaje" hidden></button></div></div>
 
 <div id="panel-directo" role="tabpanel">
 <div id="zona-vivo" hidden>
@@ -111,11 +119,12 @@
 <p class="nota" id="sin-servidor" hidden>Modo prueba: puedes cambiar de ropa, pero no se guarda. Para editar, abre <b>Abrir editor.cmd</b> en la carpeta del proyecto.</p>
 <h2>Conjuntos</h2><div id="conjuntos" class="chips"></div>
 <div class="pareja con-servidor"><button id="deshacer">Deshacer</button><button id="guardar-conjunto">Guardar conjunto</button></div>
-<h2>Prendas</h2><div id="prendas"></div>
+<p class="nota" id="ropa-3d" hidden>En un personaje 3D, la ropa y los accesorios son piezas: cámbialos en <b>capas</b> y guarda aquí cada combinación como conjunto.</p>
+<div data-solo-2d><h2>Prendas</h2><div id="prendas"></div></div>
 <div id="ajustes" hidden><h2 id="ajustes-titulo"></h2><small>Arrastra la prenda sobre el personaje para moverla y tira de la esquina para cambiar su tamaño.</small><div id="controles"></div><button id="retirar">Sacar del vestuario</button></div>
 <div id="colores"></div>
 <div class="con-servidor">
-<details><summary>Agregar una prenda</summary>
+<details data-solo-2d><summary>Agregar una prenda</summary>
 <form id="nueva"><label>Imagen PNG transparente o SVG<input type="file" name="imagen" accept=".png,.svg" required></label>
 <label>Nombre<input name="nombre" maxlength="80" required></label>
 <label>Dónde va<select name="zona"><option value="torso">Torso</option><option value="cuello">Cuello</option><option value="cara">Cara</option><option value="cabeza">Cabeza</option><option value="detras">Detrás</option></select></label>
@@ -127,6 +136,30 @@
 </div>
 
 <div id="panel-capas" role="tabpanel" hidden>
+<div id="capas-3d" hidden>
+  <div class="barra-capas"><h2>Piezas 3D <output id="cuenta-3d"></output></h2><button id="atras-3d" class="con-servidor">Deshacer</button></div>
+  <p class="nota" data-sin-servidor>Para retocar, abre <b>Abrir editor.cmd</b> en la carpeta del proyecto.</p>
+  <small id="info-3d" role="status"></small>
+  <div id="caja-faltan-3d" class="informe" hidden><p>A este modelo le falta:</p><ul id="faltan-3d"></ul></div>
+  <fieldset id="editar-todo-3d">
+  <small>Pulsa una pieza para cambiar su color. El círculo la muestra o la oculta. Con el modo Vivo encendido, arrastra al personaje para girarlo.</small>
+  <div id="piezas-3d" class="pila"></div><div id="editar-pieza-3d"></div>
+  <h2>Accesorios</h2><div id="accesorios-3d"></div><div id="editar-accesorio-3d"></div>
+  <details><summary>＋ Añadir accesorio</summary><form id="alta-accesorio">
+    <label>Modelo .glb o PNG transparente<input type="file" name="archivo" accept=".glb,.png" required></label>
+    <label>Nombre<input name="nombre" maxlength="80" required></label>
+    <label>Enganchado a<select name="hueso"></select></label>
+    <label>Origen y permiso de uso<input name="procedencia" maxlength="300"></label>
+    <button class="principal">Añadir al personaje</button></form></details>
+  <h2>Luz y acabado</h2><div id="luz-3d" class="chips"></div><div id="acabado-3d" class="chips"></div>
+  <h2>Cambiar el modelo</h2>
+  <label>Cambiar por una versión nueva<input type="file" id="version-modelo" accept=".glb,.vrm,.zip"></label>
+  <small>Se conservan los accesorios y los retoques de las piezas que mantienen su nombre. Si no te gusta, pulsa Deshacer.</small>
+  <div id="informe-version" class="informe" role="status"></div>
+  <div class="pareja"><button id="guardar-3d">Guardar conjunto</button><button id="exportar-3d">Exportar 4 PNG</button></div>
+  </fieldset>
+</div>
+<div id="capas-2d">
   <div class="barra-capas"><h2>Capas <output id="cuenta"></output></h2><button id="atras-capa">Deshacer</button></div>
   <small id="info-capa" role="status"></small>
   <div class="prueba-capas" aria-label="Probar expresión"></div>
@@ -150,7 +183,7 @@
   <small>Recupera los conjuntos desde Ropa. Prueba las cuatro poses desde Directo.</small>
   <p><a id="relieve" target="_blank" rel="noopener" href="../relieve/index.html">Abrir relieve 3D ↗</a></p>
   <a class="abrir-langcore con-servidor" href="langcore.html" target="_blank" rel="noopener" hidden>Abrir LangCore con estas capas ↗</a>
-</div>
+</div></div>
 
 <div id="panel-tocador" role="tabpanel" hidden>
 <h2>Maquillaje</h2>
@@ -214,4 +247,4 @@
 </div></div>
 </div></aside></main>
 <dialog id="dialogo"><form method="dialog"><label id="dialogo-texto" for="dialogo-valor"></label><input id="dialogo-valor" maxlength="80"><div class="pareja"><button value="si" class="principal">Aceptar</button><button value="no" formnovalidate>Cancelar</button></div></form></dialog>
-<script src="catalogo.js"></script><script src="compositor.js"></script><script src="volumen.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="directo.js"></script><script src="capas.js"></script><script src="tocador.js"></script><script type="module" src="vivo.js"></script></html>
+<script src="catalogo.js"></script><script src="../personajes/mis-personajes.js"></script><script src="compositor.js"></script><script src="volumen.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="directo.js"></script><script src="capas.js"></script><script src="tocador.js"></script><script src="personaje3d.js"></script><script type="module" src="vivo.js"></script></html>

@@ -3,7 +3,8 @@ import http from 'node:http';
 import os from 'node:os';
 import dgram from 'node:dgram';
 import {randomBytes, timingSafeEqual} from 'node:crypto';
-import {aplicar} from './vestuario.mjs';
+import {aplicar, cambiaFoto} from './vestuario.mjs';
+import {fotoPronto} from './captura.mjs';
 import {servirArchivo, cuerpo, json} from './archivos.mjs';
 
 const estudios = new Set(), mandos = new Set(), salidas = new Set();
@@ -53,7 +54,7 @@ export const EXPRESIONES = ['normal', 'alegre', 'pensativo', 'guino', 'dormido',
 export const GESTOS = ['asentir', 'negar', 'saludar', 'reir', 'mirar-izquierda', 'mirar-derecha', 'suspirar', 'abrir-brazos', 'bailar'];
 export function actuar({expresion, gesto, frase, callar}) {
   if (!estudios.size) throw new Error('Órbita no está abierta. Pide a la persona que abra Abrir editor.cmd.');
-  if (!estado.vivo) throw new Error('El modo Vivo está apagado. Pide a la persona que lo encienda en Directo con un personaje separado en capas.');
+  if (!estado.vivo) throw new Error('El modo Vivo está apagado. Pide a la persona que lo encienda en Directo con un personaje 3D o separado en capas.');
   if (expresion !== undefined && !EXPRESIONES.includes(expresion)) throw new Error('Expresión desconocida. Usa: ' + EXPRESIONES.join(', '));
   if (gesto !== undefined && !GESTOS.includes(gesto)) throw new Error('Gesto desconocido. Usa: ' + GESTOS.join(', '));
   if (frase !== undefined && (typeof frase !== 'string' || !frase.trim() || frase.length > 400)) throw new Error('La frase debe tener entre 1 y 400 caracteres.');
@@ -100,7 +101,7 @@ async function abrirPuerta() {
     try {
       const d = JSON.parse((await cuerpo(req, 1e4)).toString('utf8'));
       if (u.pathname === '/api/mando') return json(res, 200, ordenar(d));
-      if (u.pathname === '/api/cambio' && DESDE_MOVIL.includes(d.op)) return json(res, 200, aplicar(d.personaje, d.op, d.datos));
+      if (u.pathname === '/api/cambio' && DESDE_MOVIL.includes(d.op)) { const r = aplicar(d.personaje, d.op, d.datos); if (cambiaFoto(d.op, r.vestuario)) fotoPronto(d.personaje); return json(res, 200, r); }
       json(res, 403, {error: 'Eso solo se puede hacer desde el PC.'});
     } catch (e) { json(res, 400, {error: e.message}); }
   });

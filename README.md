@@ -29,6 +29,18 @@ Prototipo local para probar personajes PNG con voz y parpadeo. No requiere cuent
 
 En **Capas → Abrir relieve 3D**, el acabado **Capas 2D** posa al personaje con la cara, la mirada, el giro, la boca, el contorno y las sombras que elijas. **Generar PNG y .blend con GPU** guarda la imagen y una escena donde cada grupo es una lámina separada. **Ilustración 2D** y **Volumen 3D** siguen disponibles. Capas 2D necesita un personaje separado en capas: Mariposa y Luz de luna lo están, Luma no.
 
+## Sube tu personaje y sigue cambiándolo
+
+1. Abre [Abrir editor.cmd](Abrir%20editor.cmd) y pulsa **＋ Subir personaje**, debajo del selector.
+2. Elige un modelo 3D (`.glb` o `.vrm`) o un `.zip` de capas PNG. Para probar tienes [una muñeca de ejemplo](plantillas/personaje-3d/ejemplo.glb).
+3. Órbita lo revisa, explica qué le falta para parpadear, hablar o mover la cabeza y crea sus cuatro PNG.
+4. En **Capas** cambia el color de cada pieza, muéstrala u ocúltala, añade accesorios, elige la luz o el acabado **Dibujo** y guarda conjuntos. Con el modo Vivo encendido, arrastra al personaje para girarlo.
+5. Si corriges el modelo, súbelo con **Cambiar por una versión nueva**: conserva los accesorios y los retoques de las piezas que mantienen su nombre. **Deshacer** recupera el anterior.
+
+Voz, cámara, iPhone, gestos y salida de OBS funcionan igual que con los demás personajes. Para fabricarlo con Codex o Claude, abre esta carpeta y pide, por ejemplo: «usa la skill orbita-disenar-personaje y ayúdame a crear una bruja gótica en 3D». [Reglas completas](docs/CREAR-PERSONAJE.md) · [Guía de estilo](docs/ESTILO-PERSONAJES.md).
+
+**Límites:** las piernas no caminan, no se reproducen animaciones incluidas en el archivo y el visor 3D necesita la app abierta.
+
 ## Iris · Luz de luna y Radio lunar
 
 El [estudio](estudio/index.html) abre con [Iris · Luz de luna](personajes/iris-luna/README.md) y el escenario **Radio lunar**. En **Reposo**, mantén pulsada la barra espaciadora para hablar. El parpadeo es automático. El micrófono solo se activa si lo pides.
@@ -137,4 +149,4 @@ No está integrado en Órbita. El complemento `obs-kinect` puede usarlo en OBS c
 - [estudio/](estudio/): panel, mando, catálogo y motor de voz compartidos. El aspecto viene de Mi Mundo Nix; piezas y [licencias](estudio/nix/LICENCIAS.txt) en `estudio/nix/`.
 - [herramientas/exportar.ps1](herramientas/exportar.ps1): reconstruye **solo** los cuatro PNG de Luma desde sus dos ilustraciones con FFmpeg. Sobrescribe esos derivados; no se necesita para abrir el estudio.
 
-El directo usa poses PNG o el modo Vivo, que anima las capas con un motor de terceros y puede seguir la cámara o un iPhone. El relieve frontal del taller es independiente. No abre archivos `.moc3` de Live2D ni hay avatar VRM. El archivo vacío preexistente en la raíz no pertenece al motor.
+El directo usa poses PNG o el modo Vivo, que anima las capas con un motor de terceros y puede seguir la cámara o un iPhone. El relieve frontal del taller es independiente. No abre archivos `.moc3` de Live2D. El archivo vacío preexistente en la raíz no pertenece al motor.

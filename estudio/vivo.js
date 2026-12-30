@@ -70,7 +70,8 @@ function cuadro(){
   clearTimeout(reloj);
   if(!encendido) return;
   reloj=setTimeout(cuadro,15);
-  if(!imagenViva || !cuerpo || !vest) return;
+  // Al cambiar de personaje, el cuerpo anterior no entiende el vestuario nuevo: se espera al montaje.
+  if(!imagenViva || !cuerpo || !vest || !firma.startsWith('["'+ui('modelo').value+'"')) return;
   const t=performance.now()/1000, dt=entre(t-antes,0,.1);antes=t;
   try{
     // Si el iPhone y la cámara siguen la cara a la vez, manda el iPhone, que es más preciso.
@@ -86,11 +87,12 @@ function cuadro(){
     }else pesoCamara=mezcla(pesoCamara,0,1-Math.exp(-4*dt));
     cuerpo.sincronizar(vest,estadoActual());
     const valores=actor.calcular(t,dt,{boca:bocaDe(t),cerrados:blink||(pose&2),camara:datosCamara,peso:pesoCamara,raton:ui('seguir-raton').checked?raton:null});
+    if(vest.modelo) Object.assign(valores,{ParamGiroModelo:directo.giro,ParamInclinaModelo:directo.inclinacion});
     cuerpo.finura=finuraDe(cuerpo);cuerpo.pintar(valores,dt,t);contarVivo(valores);
     // Mientras colocas una prenda ves el dibujo quieto, para acertar con el sitio. La salida sigue viva.
-    const quieto=editando || !ui('marco').hidden;
+    const quieto=!vest.modelo && (editando || !ui('marco').hidden);
     copiar(escenario,quieto && cuadros[estadoActual()] ? cuadros[estadoActual()] : cuerpo.tela);
-    if(ventana && !ventana.closed && directo.modo!=='3d') copiar(salida,cuerpo.tela);
+    if(ventana && !ventana.closed && (directo.modo!=='3d' || vest.modelo)) copiar(salida,cuerpo.tela);
   }catch(e){console.error(e);encender(false);decir('El modo Vivo se detuvo: '+e.message)}
 }
 async function encender(si,recordar=true){

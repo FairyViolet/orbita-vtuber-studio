@@ -12,17 +12,17 @@ const refrescarDirecto=(()=>{
   let vol, subidos=null, relieve=null, dueno='', energia=0, antes=0;
   const avisarVista=t=>{ui('aviso-vista').textContent=t};
   // Mover una pieza con el marco solo tiene sentido sobre el dibujo plano.
-  const en3D=()=>directo.modo==='3d' && vol && subidos===cuadros && !piezaMarco();
+  const en3D=()=>directo.modo==='3d' && !vest?.modelo && vol && subidos===cuadros && !piezaMarco();
   function mostrar(){
     for(const b of document.querySelectorAll('[data-vista]')) b.setAttribute('aria-pressed',b.dataset.vista===directo.modo);
     for(const b of document.querySelectorAll('#encuadres button')) b.setAttribute('aria-pressed',b.dataset.encuadre===directo.encuadre);
     for(const k of ['giro','inclinacion','movimiento']){ui('vista-'+k).value=directo[k];ui('vista-'+k+'-v').textContent=Math.round(directo[k])+(k==='movimiento'?' %':'°')}
-    for(const k of ['giro','inclinacion']) ui('vista-'+k).disabled=directo.modo==='2d';
+    for(const k of ['giro','inclinacion']) ui('vista-'+k).disabled=directo.modo==='2d' && !vest?.modelo;
     try{localStorage.setItem('orbita-directo',JSON.stringify(directo))}catch{}
     document.dispatchEvent(new Event('directo'));
   }
   async function preparar(){
-    if(directo.modo!=='3d' || cuadros.length!==4) return;
+    if(directo.modo!=='3d' || vest?.modelo || cuadros.length!==4) return;
     if(vol===undefined){try{vol=crearVolumen()}catch{vol=null}}
     if(!vol){directo.modo='2d';avisarVista('Este navegador no puede mostrar el 3D. Se mantiene la vista 2D.');return mostrar()}
     const id=ui('modelo').value, nuevos=cuadros;
@@ -72,11 +72,12 @@ const refrescarDirecto=(()=>{
   ui('cara-espejo').onchange=e=>{directo.espejo=e.target.checked;mostrar()};
   ui('vista-centrar').onclick=()=>{directo.giro=directo.inclinacion=0;mostrar()};
   ui('actor').addEventListener('pointerdown',e=>{
-    if(!en3D() || e.button) return;
+    const modelo=vest?.modelo && globalThis.vivo?.pinta;
+    if(!en3D() && !modelo || e.button) return;
     const a={x:e.clientX,y:e.clientY,giro:directo.giro,inclinacion:directo.inclinacion}, zona=ui('actor');
-    const tope=(v,k)=>Math.max(-limites[k],Math.min(limites[k],v));
+    const tope=(v,k)=>modelo?(k==='giro'?(v+540)%360-180:Math.max(-40,Math.min(40,v))):Math.max(-limites[k],Math.min(limites[k],v)), paso=modelo?.45:.12;
     zona.setPointerCapture(e.pointerId);
-    zona.onpointermove=m=>{directo.giro=tope(a.giro+(m.clientX-a.x)*.12,'giro');directo.inclinacion=tope(a.inclinacion+(m.clientY-a.y)*.1,'inclinacion');mostrar()};
+    zona.onpointermove=m=>{directo.giro=tope(a.giro+(m.clientX-a.x)*paso,'giro');directo.inclinacion=tope(a.inclinacion+(m.clientY-a.y)*.1,'inclinacion');mostrar()};
     zona.onlostpointercapture=()=>{zona.onpointermove=null};
   });
   document.addEventListener('pintado',preparar);

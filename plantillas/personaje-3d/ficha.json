@@ -1,0 +1,12 @@
+{
+  "nombre": "Muñeca de ejemplo",
+  "autoria": "Plantilla de Órbita, hecha con código",
+  "permiso": "AGPL-3.0, como Órbita",
+  "colores": {
+    "piel": "#f3dcd8", "pelo": "#241a2e", "mechas": "#7b4bb0", "lazo": "#1d1524",
+    "blanco_ojo": "#fbf6fb", "iris": "#8a55d6", "pupila": "#241338", "brillo": "#ffffff", "pestanas": "#1a1022", "cejas": "#2b1f36",
+    "boca": "#5a2036", "lengua": "#d9708c", "rubor": "#e9b1b8",
+    "vestido": "#1f1828", "volante": "#e9e0ee", "acento": "#a8325c",
+    "medias": "#2a2036", "rayas": "#b9a3cf", "botas": "#18121e", "suela": "#3a2f45", "metal": "#cfcbd8"
+  }
+}

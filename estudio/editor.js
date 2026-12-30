@@ -1,7 +1,7 @@
 // Panel de ropa, edición sobre el personaje y peticiones a la IA. Guardar exige el servidor local; probarse ropa, no.
 const zonas={cabeza:'Cabeza',cara:'Cara',cuello:'Cuello',torso:'Torso',detras:'Detrás'};
 const ajustables={giro:['Giro',-180,180,1,0,'°'],opacidad:['Opacidad',0,1,.01,1,''],tono:['Color',-180,180,1,0,'°'],saturacion:['Intensidad',0,3,.01,1,''],brillo:['Brillo',0,2,.01,1,'']};
-const pasos={agregar_capa:'Añade una capa',ajustar_capa:'Ajusta una capa',sustituir_capa:'Cambia el dibujo de una capa',ajustar_grupo:'Ajusta un grupo de capas',ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio',actuar:'Mueve al personaje'};
+const pasos={agregar_capa:'Añade una capa',ajustar_capa:'Ajusta una capa',sustituir_capa:'Cambia el dibujo de una capa',ajustar_grupo:'Ajusta un grupo de capas',ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio',actuar:'Mueve al personaje',revisar_personaje:'Revisa un personaje nuevo',subir_personaje:'Sube un personaje',actualizar_modelo:'Cambia el modelo 3D',ajustar_pieza_3d:'Ajusta una pieza 3D',ajustar_luz_3d:'Cambia la luz',agregar_accesorio_3d:'Añade un accesorio',ajustar_accesorio_3d:'Ajusta un accesorio'};
 let servidor=null, elegida=null, charla=[], seleccionCapa=null;
 const avisar=t=>{
   ui('aviso-ropa').textContent=t;
@@ -34,7 +34,7 @@ function probar(op,d){
   if(op==='quitar') v.puesto=v.puesto.filter(p=>p!==d.prenda);
   if(op==='poner') v.puesto=[...v.puesto.filter(p=>p!==d.prenda && (v.prendas[d.prenda].zona!=='torso' || v.prendas[p]?.zona!=='torso')),d.prenda];
   if(op==='usar-conjunto'){
-    const c=v.conjuntos[d.conjunto];v.puesto=c.prendas.filter(p=>v.prendas[p]);v.aspecto=structuredClone(c.aspecto ?? {});
+    const c=v.conjuntos[d.conjunto];if(c.modelo && v.modelo) Object.assign(v.modelo,structuredClone(c.modelo));v.puesto=c.prendas.filter(p=>v.prendas[p]);v.aspecto=structuredClone(c.aspecto ?? {});
     if(c.maquillaje)v.maquillaje=structuredClone(c.maquillaje);
     else delete v.maquillaje;
     if(c.piezas){v.piezas=structuredClone(c.piezas);v.ocultarBase=c.ocultarBase}
@@ -237,6 +237,7 @@ document.querySelector('[data-panel=directo]').click();
   ui('sin-servidor').hidden=ui('mando-falta').hidden=!!servidor;
   if(servidor) conectarEstudio();
   for(const e of document.querySelectorAll('.con-servidor')) e.hidden=!servidor;
+  for(const e of document.querySelectorAll('[data-sin-servidor]')) e.hidden=!!servidor;
   ui('pedido').hidden=!servidor;
   const hay=servidor?.ia ?? {};
   for(const o of ui('motor').options) if(!hay[o.value]){o.disabled=true;o.textContent+=' (no encontrado)'}

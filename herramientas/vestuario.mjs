@@ -3,8 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {revisarModelo} from '../estudio/modelo-datos.mjs';
 
 export const RAIZ = path.resolve(process.env.ORBITA_RAIZ ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 // Distingue esta carpeta de otras copias de Órbita abiertas a la vez, sin revelar su ruta.
@@ -200,7 +202,120 @@ function incorporar(id,p,a) {
   p.procedencia = String(a.procedencia || 'Sin anotar').slice(0,300);
   return {capa:p.id,avisos:img.avisos};
 }
+// ── Personajes 3D ──
+// El modelo vive en modelo/ y nunca se sobrescribe: cada versión nueva es otro archivo. Aquí solo se guardan los retoques.
+export const HUESOS_ACCESORIO = {cabeza: 'Cabeza', cuello: 'Cuello', pecho: 'Pecho', cadera: 'Cadera', manoI: 'Mano izquierda del personaje', manoD: 'Mano derecha del personaje', cuerpo: 'Suelto, sin seguir a ningún hueso'};
+const LUCES = ['estudio', 'luna', 'atardecer'], ACABADOS = ['original', 'dibujo'];
+const LIMITES_3D = {x: [-150, 150], y: [-150, 150], z: [-150, 150], giroX: [-360, 360], giroY: [-360, 360], giroZ: [-360, 360], tamano: [.2, 200]};
+function modeloDe(v) {
+  if (!v.modelo) throw new Error('Este personaje no es un modelo 3D. Usa las herramientas de capas.');
+  return v.modelo;
+}
+function retocar(p, a) {
+  if (typeof a.visible === 'boolean') p.visible = a.visible;
+  if (a.color === null || a.color === '') delete p.color;
+  else if (a.color !== undefined) { if (!/^#[0-9a-f]{6}$/i.test(a.color)) throw new Error('El color debe tener la forma #rrggbb.'); p.color = a.color.toLowerCase(); }
+  Object.assign(p, numeros(a, COLOR));
+}
+function numeros3D(a) {
+  const r = {};
+  for (const [k, [min, max]] of Object.entries(LIMITES_3D)) if (a[k] !== undefined && a[k] !== null && a[k] !== '') {
+    const n = Number(a[k]); if (!Number.isFinite(n)) throw new Error(`${k} debe ser un número.`);
+    r[k] = Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
+  }
+  return r;
+}
+// Lee un archivo que indica una IA o la línea de comandos: solo del proyecto.
+export function leerDelProyecto(archivo, tipos, limite = 200e6) {
+  let f; try { f = fs.realpathSync(path.resolve(RAIZ, archivo)); } catch { throw new Error(`No encuentro el archivo ${archivo}.`); }
+  if (!dentro(fs.realpathSync(RAIZ), f)) throw new Error('Copia primero el archivo a la carpeta entrada/ del proyecto.');
+  if (!tipos.test(f)) throw new Error('Ese tipo de archivo no sirve aquí.');
+  if (fs.statSync(f).size > limite) throw new Error(`El archivo supera ${Math.round(limite / 1e6)} MB.`);
+  return fs.readFileSync(f);
+}
+export function nuevoModelo(id, datos, vrm, anterior = {}) {
+  const r = revisarModelo(datos);
+  if (r.errores.length) throw new Error(r.errores.join(' '));
+  const archivo = guardarImagen(id, 'cuerpo', {ext: vrm ? 'vrm' : 'glb', datos}, 'modelo');
+  const suyas = new Set(r.datos.piezas.map(p => p.id));
+  // Los retoques se conservan en las piezas que mantienen su nombre.
+  const piezas = Object.fromEntries(Object.entries(anterior.piezas ?? {}).filter(([k]) => suyas.has(k)));
+  const {encuadre, foto, ...resto} = anterior;
+  return {informe: r, modelo: {luz: 'estudio', acabado: 'original', accesorios: [], ...resto, archivo, datos: {...r.datos, faltan: r.faltan, avisos: r.avisos}, piezas}};
+}
+// La captura anota dónde quedan ojos y boca, y una marca para no enseñar fotos viejas. No es un cambio de Iris: no ocupa sitio en el historial.
+export function anotarFoto(id, encuadre) {
+  return conTurno(id, () => { const v = leer(id); if (!v.modelo) return; v.modelo.encuadre = encuadre; v.modelo.foto = Date.now(); escribir(id, v); });
+}
+// Alta de un personaje nuevo. «montar» rellena la carpeta; si algo falla, no queda nada a medias.
+export async function crearPersonaje(nombre, lienzo, montar) {
+  const limpio = String(nombre ?? '').trim().slice(0, 60), base = identificador(limpio);
+  if (!base) throw new Error('Ponle un nombre al personaje, con letras o números.');
+  let id = base; for (let n = 2; ; n++) { try { fs.mkdirSync(carpeta(id)); break; } catch (e) { if (e.code !== 'EEXIST') throw e; id = `${base}-${n}`; } }
+  try {
+    fs.mkdirSync(path.join(carpeta(id), 'png'));
+    for (const n of ['reposo', 'habla', 'parpadeo', 'habla-parpadeo']) fs.writeFileSync(path.join(carpeta(id), 'png', n + '.png'), pngVacio(...lienzo));
+    const r = await montar(id);
+    registrar(id, limpio);
+    return {personaje: id, nombre: limpio, ...r};
+  } catch (e) { fs.rmSync(carpeta(id), {recursive: true, force: true, maxRetries: 5}); throw e; }
+}
+export const guardarPng = (id, nombre, datos) => fs.writeFileSync(path.join(carpeta(id), 'png', nombre), datos);
+export const guardarInicial = (id, v) => escribir(id, {version: 1, capas: {}, aspecto: {}, prendas: {}, puesto: [], conjuntos: {}, ...v});
+export const operar = (v, op, a, id) => OPERACIONES[op](v, a, id);
+// Lista de personajes subidos. Quitar uno solo lo saca de la lista: su carpeta y sus archivos se conservan.
+function registrar(id, nombre) {
+  const f = path.join(RAIZ, 'personajes', 'mis-personajes.js'), t = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  const lista = JSON.parse(t.match(/misPersonajes\s*=\s*(\{[\s\S]*\})\s*\);\s*$/)?.[1] ?? '{}');
+  if (nombre) lista[id] = nombre;
+  else if (Object.hasOwn(lista, id)) delete lista[id];
+  else throw new Error('Solo se pueden sacar de la lista los personajes que has subido.');
+  fs.writeFileSync(f + '.tmp', `// Personajes subidos desde Órbita. Lo escribe la app; el catálogo de serie está en estudio/catalogo.js.\nObject.assign(personajes, globalThis.misPersonajes = ${JSON.stringify(lista, null, 2)});\n`);
+  fs.renameSync(f + '.tmp', f);
+}
+export function sacarDeLista(id) { registrar(id); return {personaje: id, carpeta: 'personajes/' + id}; }
+function pngVacio(w, h) {
+  if (![w, h].every(n => Number.isInteger(n) && n >= 64 && n <= 8192)) throw new Error('El lienzo debe medir entre 64 y 8192 píxeles por lado.');
+  const trozo = (t, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length); b.write(t, 4, 'latin1'); d.copy(b, 8); b.writeUInt32BE(zlib.crc32(b.subarray(4, 8 + d.length)), 8 + d.length); return b; };
+  const c = Buffer.alloc(13); c.writeUInt32BE(w); c.writeUInt32BE(h, 4); c[8] = 8; c[9] = 6;
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), trozo('IHDR', c), trozo('IDAT', zlib.deflateSync(Buffer.alloc((w * 4 + 1) * h))), trozo('IEND', Buffer.alloc(0))]);
+}
 const OPERACIONES = {
+  'modelo-pieza'(v, a) {
+    const m = modeloDe(v), ids = a.piezas ?? [a.pieza];
+    if (!Array.isArray(ids) || !ids.length) throw new Error('Indica qué pieza cambiar.');
+    for (const id of ids) {
+      if (!m.datos.piezas.some(p => p.id === id)) throw new Error(`No existe la pieza "${id}". Disponibles: ${m.datos.piezas.map(p => p.id).join(', ')}.`);
+      const p = Object.hasOwn(m.piezas, id) ? m.piezas[id] : {}; retocar(p, a); m.piezas[id] = p;
+    }
+  },
+  'modelo-original'(v, a) { const m = modeloDe(v); if (a.pieza) delete m.piezas[a.pieza]; else m.piezas = {}; },
+  'modelo-aspecto'(v, a) {
+    const m = modeloDe(v);
+    for (const [k, l] of [['luz', LUCES], ['acabado', ACABADOS]]) if (a[k] !== undefined) { if (!l.includes(a[k])) throw new Error(`${k}: usa ${l.join(', ')}.`); m[k] = a[k]; }
+  },
+  'modelo-version'(v, a, id) {
+    const datos = a.datos ?? leerDelProyecto(a.archivo, /\.(glb|vrm)$/i), {modelo, informe} = nuevoModelo(id, datos, /\.vrm$/i.test(a.archivo ?? ''), modeloDe(v));
+    v.modelo = modelo; return {informe, avisos: [...informe.faltan, ...informe.avisos]};
+  },
+  'agregar-accesorio'(v, a, id) {
+    const m = modeloDe(v), base = identificador(a.nombre); if (!base) throw new Error('El accesorio necesita un nombre.');
+    if (a.hueso !== undefined && !Object.hasOwn(HUESOS_ACCESORIO, a.hueso)) throw new Error('Elige dónde va: ' + Object.keys(HUESOS_ACCESORIO).join(', ') + '.');
+    const datos = a.datos ?? (a.base64 ? Buffer.from(String(a.base64).replace(/^data:[^,]*,/, ''), 'base64') : leerDelProyecto(a.archivo, /\.(glb|png)$/i, 60e6));
+    const png = datos.length > 33 && datos.readUInt32BE(0) === 0x89504e47;
+    if (!png) { const r = revisarModelo(datos); if (r.errores.length) throw new Error(r.errores.join(' ')); }
+    const usados = new Set([m, ...Object.values(v.conjuntos).map(c => c.modelo)].flatMap(x => x?.accesorios ?? []).map(x => x.id));
+    let c = base; for (let n = 2; usados.has(c); n++) c = `${base}-${n}`;
+    const p = {id: c, nombre: String(a.nombre).slice(0, 80), hueso: a.hueso ?? 'cabeza', archivo: guardarImagen(id, c, {ext: png ? 'png' : 'glb', datos}, 'modelo'), visible: true, x: 0, y: 10, z: 8, tamano: 12, ...numeros3D(a), procedencia: String(a.procedencia || 'Sin anotar').slice(0, 300)};
+    retocar(p, a); m.accesorios.push(p); return {accesorio: c};
+  },
+  'ajustar-accesorio'(v, a) {
+    const p = modeloDe(v).accesorios.find(x => x.id === a.accesorio); if (!p) throw new Error('No existe ese accesorio.');
+    if (a.hueso !== undefined) { if (!Object.hasOwn(HUESOS_ACCESORIO, a.hueso)) throw new Error('Ese sitio no existe.'); p.hueso = a.hueso; }
+    if (a.nombre) p.nombre = String(a.nombre).slice(0, 80);
+    Object.assign(p, numeros3D(a)); retocar(p, a);
+  },
+  'retirar-accesorio'(v, a) { const m = modeloDe(v), i = m.accesorios.findIndex(x => x.id === a.accesorio); if (i < 0) throw new Error('No existe ese accesorio.'); m.accesorios.splice(i, 1); },
   maquillaje(v,a,id) {
     if(id!=='iris') throw Error('Este perfil corresponde a Iris · Mariposa.');
     if(a.original===true){delete v.maquillaje;return}
@@ -303,6 +418,7 @@ const OPERACIONES = {
     v.conjuntos[c] = {nombre: String(a.nombre).slice(0, 80), prendas: [...v.puesto], aspecto: structuredClone(v.aspecto)};
     if(v.maquillaje) v.conjuntos[c].maquillaje=structuredClone(v.maquillaje);
     if(v.piezas || v.ocultarBase) Object.assign(v.conjuntos[c],{piezas:structuredClone(v.piezas??[]),ocultarBase:!!v.ocultarBase});
+    if(v.modelo) v.conjuntos[c].modelo=structuredClone({piezas:v.modelo.piezas,accesorios:v.modelo.accesorios,luz:v.modelo.luz});
     return {conjunto: c};
   },
   'usar-conjunto'(v, a) {
@@ -311,12 +427,18 @@ const OPERACIONES = {
     if(c.maquillaje) v.maquillaje=structuredClone(c.maquillaje);
     else delete v.maquillaje;
     v.puesto = c.prendas.filter(p => v.prendas[p]); v.aspecto = structuredClone(c.aspecto ?? {});
+    if(c.modelo && v.modelo) {
+      const mas=v.modelo.accesorios.filter(p=>!c.modelo.accesorios.some(q=>q.id===p.id)).map(p=>({...p,visible:false}));
+      Object.assign(v.modelo,structuredClone(c.modelo)); v.modelo.accesorios.push(...mas);
+    }
     if(c.piezas) {
       const extras=(v.piezas??[]).filter(p=>!c.piezas.some(q=>q.id===p.id)).map(p=>({...p,visible:false}));
       v.piezas=[...structuredClone(c.piezas),...extras]; ordenar(v); v.ocultarBase=c.ocultarBase;
     } else if(!v.piezas?.length) v.ocultarBase=false;
   },
 };
+// Cambios que alteran el dibujo de un personaje 3D y obligan a repetir sus cuatro PNG.
+export const cambiaFoto = (op, v) => !!v?.modelo && (/^modelo-|accesorio$/.test(op) || ['deshacer', 'usar-conjunto'].includes(op));
 export function aplicar(id, op, args = {}) {
   comprobar(id);
   return conTurno(id, () => {

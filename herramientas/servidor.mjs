@@ -3,8 +3,9 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {aplicar, PROYECTO} from './vestuario.mjs';
-import {exportar, navegador} from './captura.mjs';
+import {aplicar, cambiaFoto, sacarDeLista, PROYECTO} from './vestuario.mjs';
+import {exportar, navegador, fotoPronto} from './captura.mjs';
+import {subir, version} from './personaje.mjs';
 import {servirArchivo, esLocal, cuerpo, json} from './archivos.mjs';
 import {eventos, hayEstudio, contarPose, ordenar, actuar, repartirVivo, movil} from './mando.mjs';
 import {pedir, parar, disponibles} from './ia.mjs';
@@ -50,13 +51,20 @@ const servidor = http.createServer(async (req, res) => {
   }
   if (req.method !== 'POST' || req.headers['x-orbita'] !== '1') return json(res, 403, {error: 'Acceso no permitido.'});
   try {
+    // Los modelos llegan tal cual, sin convertirlos a texto: pueden pesar mucho.
+    if (ruta === '/api/personaje') {
+      const q = Object.fromEntries(searchParams), datos = await cuerpo(req, 200e6);
+      if (q.accesorio) { const r = aplicar(q.personaje, 'agregar-accesorio', {nombre: q.accesorio, hueso: q.hueso, procedencia: q.procedencia, datos}); fotoPronto(q.personaje); return json(res, 200, r); }
+      return json(res, 200, q.personaje ? await version(q.personaje, datos, q.archivo ?? '') : await subir(datos, q.archivo ?? '', q));
+    }
     const dato = JSON.parse((await cuerpo(req, 36e6)).toString('utf8') || '{}');
+    if (ruta === '/api/personaje/sacar') return json(res, 200, sacarDeLista(String(dato.personaje)));
     if (ruta === '/api/render') return renderizar(dato,res);
     if (ruta === '/api/renders/limpiar') return json(res, 200, limpiarRenders());
     if (ruta === '/api/cara') return json(res, 200, await cara(dato));
     if (ruta === '/api/relieve') return json(res, 200, guardarRelieve(dato));
     if (ruta === '/api/obs') return json(res, 200, await obs(dato, `http://127.0.0.1:${puerto}/estudio/salida.html`));
-    if (ruta === '/api/cambio') return json(res, 200, aplicar(dato.personaje, dato.op, dato.datos));
+    if (ruta === '/api/cambio') { const r = aplicar(dato.personaje, dato.op, dato.datos); if (cambiaFoto(dato.op, r.vestuario)) fotoPronto(dato.personaje); return json(res, 200, r); }
     if (ruta === '/api/pose') return json(res, 200, contarPose(dato));
     if (ruta === '/api/mando') return json(res, 200, ordenar(dato));
     if (ruta === '/api/actuar') return json(res, 200, actuar(dato));
