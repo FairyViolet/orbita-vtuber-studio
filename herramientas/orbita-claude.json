@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orbita": {
+      "command": "node",
+      "args": ["herramientas/orbita-mcp.mjs"]
+    }
+  }
+}

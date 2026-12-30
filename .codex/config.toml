@@ -1,0 +1,7 @@
+# Codex carga este archivo cuando el proyecto está marcado como de confianza.
+# Las herramientas de Órbita solo cambian el vestuario y cada cambio se puede deshacer; por eso no piden permiso una a una.
+[mcp_servers.orbita]
+command = "node"
+args = ["herramientas/orbita-mcp.mjs"]
+default_tools_approval_mode = "approve"
+tool_timeout_sec = 90

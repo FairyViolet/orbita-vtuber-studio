@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Órbita · Mando</title>
+<meta name="theme-color" content="#38102a"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="nix/icono-192.png"><link rel="apple-touch-icon" href="nix/icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+<div class="onda" aria-hidden="true"><i></i><i></i></div>
+<div class="mando">
+<section class="win"><div class="win__bar"><span id="titulo">mando.exe</span><span class="dato" id="estado">Conectando</span></div>
+<div id="escena"><div id="actor"><canvas id="espejo" role="img" aria-label="Personaje en directo"></canvas></div></div></section>
+<p class="nota" id="aviso" role="status" hidden></p>
+<button id="hablar">Mantén pulsado para hablar</button>
+<h2>Expresiones</h2><div id="poses"></div>
+<label class="fila"><input type="checkbox" id="parpadeo"> Parpadeo automático</label>
+<h2>Conjuntos</h2><div id="conjuntos" class="chips"></div>
+<h2>Prendas</h2><div id="prendas" class="chips"></div>
+<button id="deshacer" style="margin-top:14px;width:100%">Deshacer el último cambio de ropa</button>
+</div>
+<script src="compositor.js"></script><script src="mando.js"></script></html>

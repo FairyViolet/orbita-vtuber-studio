@@ -1,56 +1,100 @@
 const ui = id => document.getElementById(id);
-const archivos = ['reposo','habla','parpadeo','habla-parpadeo'];
 const nombres = ['Reposo','Habla','Parpadeo','Habla + ojos cerrados'];
-let pose=0, tecla=false, voz=false, blink=false, ventana, audio, flujo, frame;
-let imagenes=[], botones=[], salida=[];
+let pose=0, tecla=false, remoto=false, voz=false, blink=false, ventana, audio, flujo, frame;
+let cuadros=[], botones=[], salida, escenario;
+let vest=null, vestLeido='', turno=0;
+const estadoActual=()=>(voz || tecla || remoto || (pose & 1) ? 1 : 0) + (blink || (pose & 2) ? 2 : 0);
 function pintar(){
-  const n = (voz || tecla || (pose & 1) ? 1 : 0) + (blink || (pose & 2) ? 2 : 0);
-  imagenes.forEach((img,i)=>{
-    img.hidden=i!==n;
-    if(ventana && !ventana.closed && salida[i]) salida[i].hidden=i!==n;
-    botones[i].setAttribute('aria-pressed',i===pose);
-  });
-  ui('estado').textContent='●  '+nombres[n];
+  const n=estadoActual();
+  botones.forEach((b,i)=>b.setAttribute('aria-pressed',i===pose));
+  ui('estado').textContent=nombres[n];
+  document.dispatchEvent(new Event('pintado'));
+  const cuadro=cuadros[n];
+  if(!cuadro) return;
+  for(const c of [escenario, ventana && !ventana.closed ? salida : null]) if(c){
+    if(c.width!==cuadro.width || c.height!==cuadro.height){c.width=cuadro.width;c.height=cuadro.height}
+    const x=c.getContext('2d');
+    x.clearRect(0,0,c.width,c.height); x.drawImage(cuadro,0,0);
+  }
 }
+function aplicarFondo(){
+  if(!ventana || ventana.closed) return;
+  const incluir=ui('fondo-obs').checked;
+  ventana.document.body.style.background=incluir ? getComputedStyle(ui('escena')).background : '#00ff00';
+  salida.style.height=incluir ? '94%' : '100%';
+}
+const fondos=document.querySelectorAll('.fondos button');
+for(const b of fondos) b.onclick=()=>{
+  ui('escena').dataset.fondo=b.dataset.fondo;
+  for(const otro of fondos) otro.setAttribute('aria-pressed',otro===b);
+  aplicarFondo();
+};
+ui('fondo-obs').onchange=aplicarFondo;
 function prepararSalida(){
   if(!ventana || ventana.closed) return;
   const doc=ventana.document;
   doc.title='Órbita · Captura';
-  doc.body.style='margin:0;background:#00ff00;overflow:hidden';
-  salida=imagenes.map(img=>{
-    const copia=doc.createElement('img');
-    copia.src=img.src;
-    copia.style='position:absolute;width:100%;height:100%;object-fit:contain;object-position:bottom';
-    return copia;
-  });
-  doc.body.replaceChildren(...salida);
+  doc.body.style='margin:0;overflow:hidden';
+  salida=doc.createElement('canvas');
+  salida.style='position:absolute;bottom:0;width:100%;object-fit:contain;object-position:bottom';
+  doc.body.replaceChildren(salida);
+  aplicarFondo();
 }
-function cargar(){
-  pose=0;
-  imagenes=archivos.map((nombre,i)=>{
-    const img=new Image();
-    img.alt=nombres[i];
-    img.onerror=()=>ui('aviso').textContent='Falta la imagen: '+nombre+'.png';
-    img.src='../personajes/'+ui('modelo').value+'/png/'+nombre+'.png';
-    return img;
+// Recalcula los cuatro estados con la ropa actual. Si llega otro cambio antes de terminar, gana el último.
+async function recomponer(){
+  const mio=++turno, r=await componer(ui('modelo').value,vest);
+  if(mio!==turno) return;
+  cuadros=r.cuadros;
+  botones.forEach((b,i)=>{
+    const m=b.querySelector('canvas').getContext('2d');
+    m.clearRect(0,0,120,120); m.drawImage(cuadros[i],0,0,120,120);
   });
-  botones=imagenes.map((img,i)=>{
-    const b=document.createElement('button');
-    const mini=img.cloneNode(); mini.alt='';
-    b.append(mini,nombres[i]);
+  if(r.fallos.length) ui('aviso').textContent='Falta o no se puede abrir: '+r.fallos.join(', ');
+  pintar();
+}
+// vestLeido recuerda lo último que se vio en el archivo; una prueba sin guardar no lo cambia.
+function usarVestuario(nuevo,guardado=true){
+  vest=nuevo;
+  if(guardado) vestLeido=JSON.stringify(nuevo);
+  document.dispatchEvent(new Event('vestuario'));
+  return recomponer();
+}
+async function cargar(){
+  const id=ui('modelo').value;
+  ++turno; pose=0; vest=null;
+  ui('titulo-escena').textContent=id+'.exe';
+  escenario=document.createElement('canvas');
+  escenario.setAttribute('role','img');
+  escenario.setAttribute('aria-label',personajes[id]);
+  botones=nombres.map((nombre,i)=>{
+    const b=document.createElement('button'), mini=lienzo(120,120);
+    b.append(mini,nombre);
     b.onclick=()=>{pose=i;pintar()};
     return b;
   });
-  ui('actor').replaceChildren(...imagenes);
+  cuadros=[];
+  ui('actor').replaceChildren(escenario);
   ui('poses').replaceChildren(...botones);
   prepararSalida(); pintar();
+  const v=await leerVestuario(id);
+  if(id===ui('modelo').value) await usarVestuario(v);
+}
+// Una IA o el editor pueden cambiar el archivo: se relee sin recargar la página.
+let editando=false;
+async function vigilar(){
+  const id=ui('modelo').value;
+  if(vest && !editando){
+    const v=await leerVestuario(id);
+    if(v && !editando && id===ui('modelo').value && JSON.stringify(v)!==vestLeido) await usarVestuario(v);
+  }
+  setTimeout(vigilar,1200);
 }
 for(const [id,nombre] of Object.entries(personajes)) ui('modelo').add(new Option(nombre,id));
 ui('modelo').onchange=cargar;
-cargar();
+cargar(); vigilar();
 ui('salida').onclick=()=>{
   if(ventana && !ventana.closed) return ventana.focus();
-  ventana=window.open('','_blank','popup,width=720,height=720');
+  ventana=window.open('','_blank',ui('fondo-obs').checked ? 'popup,width=1152,height=648' : 'popup,width=720,height=720');
   if(!ventana) {ui('aviso').textContent='Permite ventanas emergentes para abrir la salida.';return}
   prepararSalida(); pintar();
 };
@@ -63,7 +107,7 @@ function parpadear(){
 }
 setTimeout(parpadear,3500);
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space' && !['INPUT','SELECT'].includes(e.target.tagName)){
+  if(e.code==='Space' && !['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
     e.preventDefault(); tecla=true; pintar();
   }
 });

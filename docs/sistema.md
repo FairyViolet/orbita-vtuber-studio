@@ -1,5 +1,20 @@
 # Sistema visual y de producción
 
+## Piezas independientes
+
+[Iris](../personajes/iris/README.md) es el ejemplo de composición modular. Las capas se añaden desde el editor o MCP. El archivo de vestuario puede incluir `piezas` y `ocultarBase`. El catálogo mantiene los cuatro PNG de respaldo para la reproducción sin piezas.
+
+Orden de dibujo de atrás hacia delante
+
+1. Piezas del plano fondo, prendas de detrás.
+2. Cuerpo clásico o PNG si se usa, piezas de cuerpo, prendas de torso y cuello.
+3. Cabeza clásica si hay máscara, piezas de rostro, prendas de cara y cabeza.
+4. Piezas de primer plano.
+
+La lista visible muestra el orden inverso. El grupo permite seleccionar varias piezas de un mismo tipo aunque estén a distinta profundidad. Cada capa admite los cuatro estados individuales, las parejas de ojos y boca o siempre. Los conjuntos nuevos con capas guardan posición, color, archivo, fase y visibilidad. Las piezas añadidas después de guardar se conservan ocultas al restaurar el conjunto. Los conjuntos clásicos de Luma mantienen la selección de prendas y los tintes originales.
+
+Las herramientas locales `agregar_capa`, `ajustar_capa`, `sustituir_capa` y `ajustar_grupo` se suman a las de ropa. Verifica con `ver_personaje` en las cuatro poses. El mando conserva los permisos previos.
+
 ## Incorporar otro personaje
 
 1. Copia las referencias en entrada/<id>/ sin renombrar los originales. Registra procedencia, autor, permiso de uso, restricciones de publicación y versión. No subas referencias privadas.
@@ -7,6 +22,15 @@
 3. Aprueba primero una pose frontal. Crea los cuatro archivos con los mismos nombres que [Luma](../personajes/luma/README.md), idéntico tamaño, alfa real y línea de ojos fija. No uses las coordenadas del exportador de Luma para otra cara.
 4. Añade el identificador a [catalogo.js](../estudio/catalogo.js), por ejemplo: const personajes = {luma: "Luma", nova: "Nova"}; y recarga. Cambia de personaje con la salida abierta.
 5. Revisa a tamaño completo y miniatura. Alterna los cuatro estados sobre fondo claro y oscuro: sin halo, dientes flotantes, salto del torso ni cambio de escala. Prueba silencio, frase corta, pausa y desconexión del micrófono. Graba 30 segundos en OBS antes del directo.
+
+## Preparar las capas para la ropa
+
+Los accesorios de cara, cabeza y fondo funcionan con cualquier personaje. Para cambiar el torso hacen falta dos imágenes del tamaño del lienzo en `personajes/<id>/capas/`:
+
+- `cabeza.png`: máscara blanca con transparencia que deja visible solo cara, pelo y accesorios de la cabeza. Debe servir para los cuatro estados.
+- `cuerpo.png`: cuello y hombros con una prenda interior, dibujados también por debajo de la barbilla.
+
+La ropa del dibujo inicial se separa como una prenda PNG más. Opcionalmente, `tintes` define máscaras para cambiar el color del pelo o de los ojos. Usa el [vestuario de Luma](../personajes/luma/vestuario.js) como ejemplo. Las máscaras de Luma no sirven para otra cara.
 
 ## Qué producir según el destino
 

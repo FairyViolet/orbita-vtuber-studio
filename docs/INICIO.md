@@ -1,0 +1,123 @@
+# Órbita · Inicio y relevo para Claude y Codex
+
+**30/12/2026 · Quinta entrega sobre `ea27af2`, sin commit.** Luma conserva el vestuario clásico. [Iris](../personajes/iris/README.md) usa 41 capas independientes, cuatro estados y un conjunto inicial. El [Taller 3D](../relieve/index.html) edita el relieve frontal, guarda proyectos y puede renderizar en Blender desde el servidor local.
+
+**Empieza aquí:** [reglas](../AGENTS.md) → [abrir estudio](../estudio/index.html) → [guía de uso y OBS](../README.md). Para probar sin micrófono, abre el HTML en Chrome o Edge, elige **Reposo**, mantén Espacio y suelta.
+
+## Qué se hizo y dónde está
+
+La carpeta inicial solo contenía un archivo vacío llamado «Proyecto VTuber». Se conservó sin seguimiento. No había imágenes aportadas que clasificar. Se inició Git local y se guardó una primera versión de 18 archivos. No hay remoto configurado; en la comprobación inicial GitHub CLI no tenía sesión iniciada.
+
+| Entrega | Resultado |
+|---|---|
+| Organización | Entrada privada, arte por personaje, exportaciones PNG y carpetas reservadas para Live2D y VRM. [Proceso de alta](sistema.md). |
+| Identidad piloto | [Luma](../personajes/luma/README.md), locutora nocturna con auriculares de estrella y luna creciente. Dos ilustraciones RGBA: [base](../personajes/luma/arte/base.png) y [expresión](../personajes/luma/arte/expresion.png). |
+| Producción | [Exportador PowerShell + FFmpeg](../herramientas/exportar.ps1) combina ojos y boca sobre una base común para obtener [cuatro PNG](../personajes/luma/png/) de 1254 × 1254 sin desplazar el cuerpo. |
+| Estudio | [HTML](../estudio/index.html), [estilos](../estudio/estilo.css), [catálogo](../estudio/catalogo.js) y [motor](../estudio/motor.js). Selector, poses, parpadeo, Espacio, micrófono, medidor, umbral y salida verde independiente. |
+| Vestuario | [vestuario.js](../personajes/luma/vestuario.js), [capas](../personajes/luma/capas/) y [ropa](../personajes/luma/ropa/): siete prendas, tres conjuntos, color de pelo y ojos. |
+| Editor | **Abrir editor.cmd** inicia [servidor.mjs](../herramientas/servidor.mjs) solo en este equipo. Permite mover, escalar, colorear, agregar, guardar conjuntos, deshacer y exportar. |
+| Conexión con IA | [orbita-mcp.mjs](../herramientas/orbita-mcp.mjs), registrado para Codex en `.codex/config.toml`. Para Claude Code falta un alta manual, descrita abajo. La pestaña IA del estudio usa [ia.mjs](../herramientas/ia.mjs). |
+| App y mando | `Abrir editor.cmd` abre Órbita en su propia ventana. [mando.html](../estudio/mando.html) maneja al personaje desde otra ventana o desde el móvil; lo une [mando.mjs](../herramientas/mando.mjs). `Crear icono en el escritorio.cmd` crea el acceso directo. |
+| Aspecto | «Vestidor gótico» de Mi Mundo Nix, adaptado en [estilo.css](../estudio/estilo.css). Piezas y licencias en [estudio/nix/](../estudio/nix/LICENCIAS.txt). |
+| Investigación | [Reporte de skills](SKILLS.md), alternativas de producción y [ruta a Live2D o VRM](sistema.md). No se instaló ninguna de las candidatas externas. |
+| Continuidad | Se añadieron reglas comunes para ambos asistentes, un punto de entrada para Claude y este registro de relevo. |
+
+## Cómo funciona
+
+El catálogo relaciona identificadores y nombres visibles. El [compositor](../estudio/compositor.js) prepara los cuatro estados con la ropa puesta y el motor elige cuál mostrar. La boca abierta suma 1 al índice y los ojos cerrados suman 2. Así, hablar durante un parpadeo muestra el estado 3. La pose manual se combina con voz y teclado: para volver al control automático elige **Reposo**.
+
+La voz usa amplitud RMS, no fonemas. Umbral inicial: 2 %; retención de boca abierta: 140 ms tras superar el umbral. El parpadeo dura 145 ms. La salida de captura refleja el estado del panel y no aporta una pista de audio.
+
+**Vestuario.** Orden de atrás hacia delante: `detras`, cuerpo, `torso`, `cuello`, cabeza, `cara`, `cabeza`. Los cuatro PNG siguen siendo la fuente de la cara: `capas/cabeza.png` es una máscara que los recorta al dibujar y no los modifica. Un personaje sin `vestuario.js` se muestra como antes.
+
+**Un solo camino de escritura.** Editor e IA pasan por [vestuario.mjs](../herramientas/vestuario.mjs), que ordena los cambios simultáneos y guarda hasta 60 copias en `historial/`. No edites `vestuario.js` a mano mientras el editor esté abierto. El estudio relee ese archivo cada 1,2 s, también sin servidor.
+
+**Editar con una IA.** Desde Claude Code o Codex abiertos en esta carpeta, usa las herramientas `orbita`: `ver_vestuario`, un cambio y `ver_personaje` para comprobarlo. La pestaña IA ya viene conectada. Para usar Claude Code desde su propia ventana, el usuario ejecuta una vez en esta carpeta `claude mcp add --scope project orbita -- node herramientas/orbita-mcp.mjs`, que crea `.mcp.json`, y aprueba el servidor al entrar. Codex exige marcar el proyecto como de confianza. En la pestaña IA, Claude solo recibe esas herramientas; Codex trabaja además en modo de solo lectura. La imagen del personaje se envía al proveedor elegido.
+
+**Mando.** El estudio manda siempre: el mando envía órdenes (`pose`, `hablar`, `parpadeo`) por `/api/mando` y el estudio las recibe por `/api/eventos` y devuelve su estado por `/api/pose`. «Hablar» se repite cada 0,5 s mientras se pulsa; si deja de llegar, la boca se cierra a los 1,5 s. La ropa usa el mismo camino de escritura de siempre.
+
+**Móvil.** Es un segundo servidor, cerrado hasta pulsar **Conectar móvil**, en la dirección privada del PC. Exige un código aleatorio nuevo en cada conexión. Solo entrega el mando y los dibujos, y solo admite poner, quitar, usar conjunto y deshacer. No permite micrófono, IA, exportar ni borrar. Va por HTTP sin cifrar: es para el wifi de casa. No amplíes esos permisos sin acordarlo con Iris.
+
+**Ventana propia.** Usa Edge o Chrome con un perfil aparte (`%LOCALAPPDATA%\Orbita\ventana`), sin el freno de temporizadores de las ventanas tapadas. Al cerrarla termina el servidor.
+
+**Reglas del aspecto.** Más gótico que kawaii, consola encendida en un cuarto a oscuras. El rosa es luz, no superficie; el oro es solo para lo elegido; la letra gótica es solo para la marca; botones de 44 px; nada cambia de tamaño al pasar el ratón; la onda se detiene con movimiento reducido. La fuente vigente es la sección 40 de `nix.css` de esa web.
+
+**Incidencia resuelta:** al depender de `requestAnimationFrame`, el análisis dejó de responder en una pestaña oculta. Se pasó a un temporizador de 32 ms y se repitió la prueba con señal sintética en segundo plano. No garantiza esa frecuencia si el navegador limita temporizadores. Repetir esta prueba al cambiar el motor.
+
+## Pruebas de aceptación
+
+Desde la raíz, para cambios de JavaScript:
+
+```powershell
+node --check estudio/catalogo.js
+node --check estudio/motor.js
+node --check estudio/compositor.js
+node --check estudio/editor.js
+node --check estudio/conexion.js
+node --check estudio/mando.js
+node --check estudio/capas.js
+node --check relieve/relieve.js
+node --test herramientas/pruebas.mjs
+```
+
+| Prueba | Resultado registrado |
+|---|---|
+| Sintaxis de ambos scripts | Correcta. No sustituye las pruebas de navegador. |
+| Desactivar parpadeo automático y elegir cada pose | Se cargaron las cuatro imágenes. Se comprobaron muestras de píxeles en ojos, boca y esquina transparente. |
+| En Reposo, pulsar y soltar Espacio | Cambió a Habla y volvió a Reposo. |
+| Inyectar tono y silencio con el panel oculto; apagar | Habla → Reposo; la pista simulada terminó. |
+| Abrir salida OBS y seleccionar Habla | La ventana cargó el PNG correcto. No se comprobó una captura dentro de OBS. |
+| Suite `pruebas.mjs` (Linux) | 9 de 9: colocación, deshacer, rechazo de SVG inseguro, dos procesos a la vez, MCP con imagen y exportación, y acceso limitado del servidor. |
+| Estudio en Chromium | Correcto: apertura directa, Espacio, tono simulado, salida, arrastre, tamaño, color con teclado, subida, conjunto, exportación y cambio en vivo. |
+| Vestuario original frente a los PNG iniciales | Diferencias solo en líneas de contorno de 1 a 2 px. |
+| Claude Code real (Windows, 2.1.165) | Correcto: «Ponle las gafas doradas» por `/api/ia`, en una copia. Usó `ver_vestuario`, `vestir` y `ver_personaje`, y cambió `vestuario.js`. |
+| Codex real (Windows, 0.172.0) | Correcto: misma petición, mismos pasos y mismo cambio. |
+| Windows 11, Node 26.8.2 y Edge invisible | Suite 9 de 9, tras adaptar dos pruebas que suponían Linux. El servidor responde y detecta Claude y Codex. |
+| Mando en Chromium, con pantalla de móvil simulada (Linux) | Correcto: expresiones, parpadeo, hablar 2,3 s seguidos, ropa en ambos sentidos, lectura del QR, corte de red (boca cerrada en 1,5 s) y desconexión. |
+| Suite ampliada (Linux y Windows) | 10 de 10. La nueva comprueba el mando, el código del móvil y lo que tiene prohibido. |
+| Ventana propia (Linux, Chrome) | Abre sin barra de navegador y al cerrarla termina el servidor. |
+| Ventana propia (Windows, Edge) | Abre sin barra, con el aspecto completo y el mando conectado en 10 de 10 aperturas; al cerrarla termina el servidor. Se corrigieron el orden de los scripts y el inicio de sesión automático de Edge en este perfil. |
+| Móvil real por wifi y cortafuegos de Windows | **Pendiente.** El wifi del equipo figura como red pública: Iris debe marcarlo como privado si es el de casa. |
+| Doble clic en `Abrir editor.cmd` y estudio en una ventana de Edge | **Pendiente** en Windows. |
+| Voz física, ruido ambiente y grabación de 30 s en OBS | **Pendiente.** Comprobar labios, parpadeo automático, bordes de croma y ausencia de audio duplicado. |
+
+Las pruebas de navegador fueron puntuales. La suite usa solo Node.js y Edge o Chrome, sin instalar paquetes, y trabaja sobre una copia temporal.
+
+## Próximo punto de partida
+
+1. **Probar la app en Windows:** doble clic en `Abrir editor.cmd`, icono del escritorio y **Conectar móvil** con un teléfono real.
+2. **Validar el piloto:** probar el micrófono real y OBS siguiendo la [guía](../README.md). Registrar navegador, umbral útil y resultado, sin guardar audio en Git.
+3. **Reutilización comprobada con Iris.** Valorar más expresiones después de validar los recortes con prendas nuevas.
+4. **Elegir según el uso:** Live2D para giros y expresiones faciales; VRM para cuerpo completo. No existen todavía PSD por capas, rig, seguimiento por cámara ni avatar 3D. Voz sintética, personalidad y memoria son ideas futuras, no funciones actuales.
+5. **GitHub:** si se decide publicar, revisar archivos y permisos, comprobar autenticación y confirmar el destino y la visibilidad. No asumir que ya existe una copia remota.
+
+## Plantilla de relevo
+
+Añade una entrada cuando cambie el estado del proyecto:
+
+> **Fecha y versión:** … · **Objetivo:** …  
+> **Cambios y archivos:** …  
+> **Pruebas y resultados:** … · **Sin verificar:** …  
+> **Decisiones o bloqueos:** … · **Siguiente acción:** …
+
+## Registro
+
+**30/12/2026 · Quinta entrega.** Pinceles, historial, cámara, iluminación y proyecto `.orbita` en `relieve/`. Render local en [render.mjs](../herramientas/render.mjs) y [render.py](../herramientas/render.py). La aplicación de escritorio mantiene el servidor activo durante el trabajo. No se han ampliado los permisos del mando. Los resultados en `renders/` se excluyen del repositorio.
+
+Pruebas en RTX 4060 y Blender 5.3.1 con OptiX. Iris desde capas a 2048 px y 32 muestras tardó 5 s en total. La ilustración fija con luz Luna a 4096 px y 64 muestras tardó 18 s. La escena de 2048 se reabrió con textura empaquetada, tres luces, cámara y GPU. Se verificaron 12 pruebas Node y los recorridos de capas y relieve. La reapertura de proyectos conserva alturas y controles de forma exacta. La suma del color de la muestra central varió menos de un 0,001 % en la prueba de Edge.
+
+La prueba de relieve se ejecuta con `node herramientas/probar-relieve.mjs`. Activa `ORBITA_PRUEBA_GPU=1` para el render 2048 o `2` para el 4096. No se probó CUDA como alternativa a OptiX. El relieve sigue limitado a la vista frontal. El siguiente paso es probar con otro modelo y validar los pinceles en tableta.
+
+**30/12/2026 · Cuarta entrega.** Editor, servidor local, compositor, catálogo, MCP y mando comparten la pila de piezas. La edición es local. Iris añade arte de ImageGen, reconstrucciones, piezas recortadas y cuatro PNG de respaldo. El módulo de relieve produce un GLB estático y PNG. La ilustración con acabado 3D es una referencia fija.
+
+Pasaron las 12 pruebas de Node y los recorridos de Edge en [probar-capas](../herramientas/probar-capas.mjs) y [probar-relieve](../herramientas/probar-relieve.mjs). Se comprobó el cambio de pose, Espacio, salida, carga PNG y SVG, arrastre, orden, color, persistencia, deshacer, apertura local, exportaciones y ancho móvil simulado. Blender 5.3.1 importó el GLB con UV y textura. No se verificaron micrófono físico, OBS real ni móvil en red. Como siguiente prueba, revisar con Iris los bordes al sustituir el cabello por una silueta nueva.
+
+> **Fecha y versión:** 30/12/2026, sobre `ea27af2`, sin commit · **Objetivo:** ropa, editor y edición directa por Claude o Codex.  
+> **Cambios y archivos:** `estudio/` (compositor, editor, motor), `herramientas/*.mjs`, `Abrir editor.cmd`, `.codex/config.toml`, capas y ropa de Luma, documentación.  
+> **Pruebas y resultados:** ver la tabla; en Windows pasaron 9 de 9, y Claude y Codex pusieron las gafas en una copia · **Sin verificar:** doble clic en `Abrir editor.cmd`, OBS y micrófono físico.  
+> **Decisiones:** el estudio PNG sigue abriendo sin servidor; el arte original no se modificó; no se generaron imágenes con servicios de pago. · **Siguiente acción:** punto 1 de la lista anterior.
+
+> **Fecha y versión:** 30/12/2026, tercera entrega, sobre `ea27af2`, sin commit · **Objetivo:** app propia con el estilo de Mi Mundo Nix que Iris pueda controlar.  
+> **Cambios y archivos:** `estudio/` (estilo, index, conexion, mando, nix), `herramientas/mando.mjs`, `servidor.mjs`, `archivos.mjs`, `pruebas.mjs`, los dos `.cmd` y documentación.  
+> **Pruebas y resultados:** ver la tabla · **Sin verificar:** móvil real, cortafuegos de Windows, OBS y micrófono físico.  
+> **Decisiones:** el móvil está apagado por defecto y con permisos limitados; las ideas vienen de veadotube, PNGTube Remix, AIRI y obs-web, sin copiar su código. · **Siguiente acción:** punto 1 de la lista.

@@ -9,3 +9,9 @@
 Thumbs.db
 .DS_Store
 *.log
+
+personajes/*/historial/
+personajes/*/exportados/
+personajes/*/.editando/
+*.tmp
+/renders/

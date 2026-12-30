@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Órbita · Taller 3D</title>
+<link rel="stylesheet" href="../estudio/estilo.css">
+<style>
+header{padding-block:23px}header a{margin-left:auto}header span{color:var(--chicle);font:18px var(--pixel)}
+#visor{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse,#65436f,#271735 65%,#13091c)}
+#visor.claro{background:#eee2ee}#visor.rejilla{background:repeating-conic-gradient(#403145 0 25%,#342339 0 50%) 0/28px 28px}
+canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+#pincel{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;border:1px solid white;box-shadow:0 0 0 1px #15051a80}
+#origen,#visor{min-width:0}
+#panel{padding:20px 17px}
+#panel label{margin-top:8px}
+#panel select{margin-top:4px;font-size:15px;padding:7px}
+#panel input{margin:0}
+#panel h2{margin:16px 0 8px;font-size:22px}
+#panel h2:first-child{margin-top:4px}
+#panel details{border-top:1px solid var(--linea);margin-top:10px}
+summary{margin:10px 0;min-height:32px;color:var(--chicle)}
+button{font-size:14px;padding:8px 11px}
+#cargar,#reinicio,#render{width:100%;margin:8px 0 0}
+#nota,#estadoGPU{color:var(--chicle);overflow-wrap:anywhere;margin:0}
+.herramientas,.estado{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 12px}
+.herramientas{padding-top:20px;background:#150d1b}.estado{border-top:1px solid var(--linea);min-height:56px}
+.estado select{width:auto;min-height:36px;padding:5px;font-size:13px}
+#nota{flex:1;min-width:145px}
+#ajuste{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 16px}
+#ajuste input{margin:0}
+.banda{display:flex;gap:5px;flex-wrap:wrap}
+.banda button{flex:1;white-space:nowrap}
+#presets button::before{content:'';display:inline-block;background:var(--tono);height:9px;width:9px;border-radius:50%;margin-right:6px}
+.pareja{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#salidas{padding:13px 17px;background:#1c0d1d;border-top:1px solid var(--marco);border-radius:0 0 10px 10px}
+#salidas .pareja{margin-top:8px}#salidas a{font-size:14px}
+#estadoGPU{font-size:13px;display:block}
+#resultado img{display:block;width:100%;object-fit:contain;height:100%}
+#resultado{position:absolute;inset:0;background:radial-gradient(ellipse,#65436f,#271735 65%,#13091c)}
+#resultado button{position:absolute;bottom:12px;right:12px;background:#271526}
+#cancelar{width:100%;margin-top:8px}
+@media(max-width:1050px){.herramientas button{padding:6px 8px}}
+@media(max-width:900px){.vista{height:78vh;min-height:500px}.win__body{overflow:visible}header{padding-block:16px}#salidas{margin-top:8px}.herramientas{padding-inline:6px}.herramientas button{padding:5px;font-size:13px}}
+</style>
+<header><h1 class="marca">Órbita</h1><span>Taller 3D</span><a href="../estudio/index.html">Volver al estudio</a></header>
+<main>
+<section class="win vista"><div class="win__bar">relieve.3d <span class="dato" id="origen"></span></div>
+<div class="herramientas">
+<div class="banda" id="modos"><button data-modo="girar" aria-pressed="true">Girar</button><button data-modo="elevar">Elevar</button><button data-modo="hundir">Hundir</button><button data-modo="alisar">Alisar</button></div>
+<div class="banda"><button id="deshacer" disabled>Deshacer</button><button id="rehacer" disabled>Rehacer</button></div></div>
+<div id="ajuste" hidden>
+<label>Radio <output id="radio-v"></output><input id="radio" type="range" min="2" max="22" value="8"></label>
+<label>Fuerza <output id="fuerza-v"></output><input id="fuerza" type="range" min="1" max="100" value="25"></label>
+</div>
+<div id="visor"><canvas id="lienzo" width="1254" height="1254" aria-label="Retrato con relieve e iluminación ajustables"></canvas><i id="pincel" hidden></i>
+<div id="resultado" hidden><img alt="Resultado de Cycles"><button id="volver">Volver a editar</button></div></div>
+<div class="estado"><small id="nota" role="status"></small><select id="fondo" aria-label="Fondo de vista previa"><option value="">Fondo oscuro</option><option value="claro">Fondo claro</option><option value="rejilla">Transparencia</option></select></div>
+</section>
+<aside class="win"><div class="win__bar">escena.exe</div><div class="win__body" id="panel">
+<h2>Retrato</h2>
+<div id="guardado">
+<div class="pareja"><label>Fuente<select id="fuente"></select></label>
+<label>Expresión<select id="pose"><option>Reposo</option><option>Habla</option><option>Parpadeo</option><option>Habla y parpadeo</option></select></label></div>
+<button id="cargar">Recargar diseño guardado</button></div>
+<details id="importar"><summary>Abrir PNG o proyecto guardado</summary><label>PNG o archivo .orbita<input type="file" id="archivo" accept=".png,.orbita"></label></details>
+<button id="proyecto" style="width:100%;margin-top:8px" disabled>Guardar proyecto .orbita</button>
+<h2>Cámara y volumen</h2>
+<label>Relieve <output id="prof-v"></output><input id="prof" type="range" min="0" max="150" value="85"></label>
+<div class="pareja"><label>Giro <output id="giro-v"></output><input id="giro" type="range" min="-30" max="30" value="-12"></label>
+<label>Inclinación <output id="inclinacion-v"></output><input id="inclinacion" type="range" min="-18" max="18" value="0"></label></div>
+<label>Zoom <output id="zoom-v"></output><input id="zoom" type="range" min="60" max="155" value="100"></label>
+<h2>Iluminación</h2>
+<div class="banda" id="presets"><button style="--tono:#ffe1bc" data-estilo="estudio" aria-pressed="true">Estudio</button><button style="--tono:#97ccff" data-estilo="luna">Luna</button><button style="--tono:#ff9273" data-estilo="atardecer">Atardecer</button></div>
+<label>Luz lateral <output id="luz-v"></output><input id="luz" type="range" min="-90" max="90" value="-36"></label>
+<label>Intensidad <output id="potencia-v"></output><input id="potencia" type="range" min="0" max="180" value="100"></label>
+<div class="pareja"><label>Contorno <output id="borde-v"></output><input id="borde" type="range" min="0" max="200" value="65"></label>
+<label>Suavidad <output id="suavidad-v"></output><input id="suavidad" type="range" min="10" max="100" value="65"></label></div>
+<button id="reinicio">Restablecer cámara, luz y relieve</button>
+<details><summary>Exportación rápida y edición</summary>
+<div class="pareja"><button id="png" disabled>Guardar PNG</button><button id="glb" disabled>Guardar GLB</button></div>
+<small>El PNG conserva la luz de la vista previa. El GLB incluye la geometría editada y la textura. Relieve frontal sin espalda ni esqueleto.</small>
+<small>Guarda un proyecto antes de cerrar. Incluye el retrato actual, la escultura, la luz y la cámara. La ilustración 3D es una referencia fija de ImageGen.</small></details>
+</div>
+<div id="salidas">
+<small id="estadoGPU" role="status">Comprobando Blender…</small>
+<div id="opciones"><div class="pareja"><label>Resolución<select id="lado"><option>768</option><option>1254</option><option selected>2048</option><option>4096</option></select></label>
+<label>Muestras<select id="muestras"><option>8</option><option selected>32</option><option>64</option><option>128</option></select></label></div>
+<button id="render" class="principal" disabled>Renderizar con GPU</button>
+<button id="cancelar" hidden>Cancelar render</button></div>
+<div class="pareja" id="archivos" hidden><a id="imagen" download>Descargar PNG</a><a id="escena3d" download>Escena Blender</a></div>
+</div></aside></main>
+<script src="../estudio/catalogo.js"></script><script src="../estudio/compositor.js"></script>
+<script src="relieve.js"></script></html>

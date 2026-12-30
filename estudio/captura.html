@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Órbita · Captura interna</title>
+<script src="compositor.js"></script>
+<script>
+// La abre herramientas/captura.mjs en un navegador invisible y devuelve las imágenes por la misma dirección local.
+(async()=>{
+  const q=new URLSearchParams(location.search), id=q.get('id'), clave=q.get('clave');
+  const enviar=(nombre,cuerpo)=>fetch('/entrega/'+clave+'/'+nombre,{method:'POST',body:cuerpo});
+  try{
+    const vest=await leerVestuario(id), {cuadros,fallos}=await componer(id,vest);
+    const png=(c,tipo='image/png')=>new Promise(ok=>c.toBlob(ok,tipo,.88));
+    if(q.get('modo')==='exportar'){
+      for(const [i,c] of cuadros.entries()) await enviar(archivos[i]+'.png',await png(c));
+    }else{
+      const lado=1000, hoja=lienzo(lado,lado), x=hoja.getContext('2d');
+      x.fillStyle=q.get('fondo')==='oscuro'?'#17132F':'#d9d4ea'; x.fillRect(0,0,lado,lado);
+      const elegido=archivos.indexOf(q.get('estado'));
+      if(elegido>=0) x.drawImage(cuadros[elegido],0,0,lado,lado);
+      else cuadros.forEach((c,i)=>x.drawImage(c,i%2*lado/2,(i>>1)*lado/2,lado/2,lado/2));
+      await enviar('vista.jpg',await png(hoja,'image/jpeg'));
+    }
+    await enviar('fin',JSON.stringify({fallos}));
+  }catch(e){await enviar('fin',JSON.stringify({error:String(e)}))}
+})();
+</script></html>

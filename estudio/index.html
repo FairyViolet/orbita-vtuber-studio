@@ -1,12 +1,63 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Órbita · Estudio VTuber</title>
+<html lang="es"><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Órbita</title>
+<meta name="theme-color" content="#38102a">
+<link rel="icon" href="nix/icono-192.png"><link rel="manifest" href="orbita.webmanifest">
 <link rel="stylesheet" href="estilo.css">
-<header><strong>✦ &nbsp; ÓRBITA</strong> <span>Estudio VTuber</span><button id="salida">Abrir salida OBS ↗</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="obsidiana" gradientUnits="userSpaceOnUse" x1="14" y1="5" x2="30" y2="42">
+      <stop stop-color="#a699eb"/><stop offset=".38" stop-color="#564891"/>
+      <stop offset=".41" stop-color="#393168"/><stop offset=".74" stop-color="#27204a"/><stop offset="1" stop-color="#8c508d"/>
+    </linearGradient>
+    <linearGradient id="plata" gradientUnits="userSpaceOnUse" x1="6" y1="5" x2="36" y2="43">
+      <stop stop-color="#ffb6de"/><stop offset=".36" stop-color="#ffecff"/>
+      <stop offset=".65" stop-color="#a3deff"/><stop offset="1" stop-color="#cfabff"/>
+    </linearGradient>
+    <g id="pads"><ellipse cx="4" cy="5" rx="2" ry="2.8" fill="#ffadd9" stroke="none"/><ellipse cx="9" cy="3" rx="2" ry="2.8" fill="#ffadd9" stroke="none"/><ellipse cx="14" cy="5" rx="2" ry="2.8" fill="#ffadd9" stroke="none"/><path d="M4 13Q4 11 7 8Q9 6 11 8Q15 11 14 14Q13 16 10 15Q8 14 7 15Q4 16 4 13Z" fill="#ffadd9" stroke="none" stroke-width="2.3"/></g></defs><symbol id="i-camera" viewBox="0 0 48 48">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 16Q12 14 16 15L18 11Q19 9 22 9H27Q30 9 31 12L33 15H35Q41 15 41 21V32Q41 39 35 39H13Q7 39 7 33V22Q7 18 9 16Z" fill="url(#obsidiana) #50466c" stroke="url(#plata) currentColor" stroke-width="2.3"/>
+      <path d="M31 26A7 7 0 1 1 17 26A7 7 0 1 1 31 26Z" fill="#282044" stroke="#9fdbff" stroke-width="2.3"/>
+      <circle cx="22" cy="24" r="2" fill="#ffadd9" stroke="none"/>
+      <circle cx="35" cy="19" r="1.5" fill="#ffadd9" stroke="none"/>
+    </g>
+  </symbol><symbol id="i-brush" viewBox="0 0 48 48">
+    <g stroke="url(#plata) currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 13Q13 9 17 9H31Q35 9 35 13V22Q35 26 30 26H27V36Q27 40 24 40Q21 40 21 36V26H18Q13 26 13 22Z" fill="url(#obsidiana) #50466c"/>
+      <path d="M18 14V20M24 14V20M30 14V20" stroke="#ffadd9"/>
+    </g>
+  </symbol><symbol id="i-grimoire" viewBox="0 0 48 48">
+    <g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <path d="M10 36V13q0-5 5-5h20q2 0 2 3v21l-2 3 2 5H15q-5 0-5-4Z" fill="url(#obsidiana) #50466c" stroke="url(#plata) currentColor"/>
+      <path d="M36 32H15c-6 0-6 8 0 8M16 9v22" fill="none" stroke="#9fdbff"/>
+      <path d="M26 13q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7Z" fill="#ffadd9"/>
+      <path d="M25 35v7l3-2 3 2v-7" fill="#ffadd9"/>
+    </g>
+  </symbol><symbol id="i-network" viewBox="0 0 48 48">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M39 24C39 32 33 39 24 39S9 32 9 24S15 9 24 9S39 16 39 24Z" fill="url(#obsidiana) #50466c" stroke="url(#plata) currentColor" stroke-width="2.3"/>
+      <path d="M24 10C16 13 16 34 24 38M24 10C32 13 32 34 24 38M10 24H38" fill="none" stroke="#9fdbff" stroke-width="1.8"/>
+      <path d="M12 24C1 35 7 38 23 33Q36 28 41 22Q45 16 38 17" fill="none" stroke="#ffadd9" stroke-width="2.6"/>
+      <circle cx="36" cy="27" r="2.8" fill="#ffadd9" stroke="none"/>
+    </g>
+  </symbol></svg>
+<div class="onda" aria-hidden="true"><i></i><i></i></div>
+<header><h1 class="marca">Órbita</h1>
+<nav role="tablist" aria-label="Secciones"><button role="tab" data-panel="directo"><svg aria-hidden="true"><use href="#i-camera"/></svg>directo</button><button role="tab" data-panel="ropa"><svg aria-hidden="true"><use href="#i-brush"/></svg>ropa</button><button role="tab" data-panel="capas"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round"><path d="M3 31 24 21 45 31 24 42Z"/><path d="M3 23 24 13 45 23 24 34Z"/><path d="M3 15 24 5 45 15 24 26Z"/></g></svg>capas</button><button role="tab" data-panel="ia"><svg aria-hidden="true"><use href="#i-grimoire"/></svg>ia</button><button role="tab" data-panel="mando"><svg aria-hidden="true"><use href="#i-network"/></svg>mando</button></nav>
+<button id="salida">Abrir salida OBS</button></header>
 <main>
-<section id="escena"><div id="actor"></div><span id="estado"></span></section>
-<aside>
-<label for="modelo">PERSONAJE</label><select id="modelo"></select>
+<section class="win estudio"><div class="win__bar"><span id="titulo-escena"></span><span class="dato" id="estado"></span></div>
+<div id="escena" data-fondo="radio"><div id="actor"></div><div id="marco" hidden><i title="Arrastra para cambiar el tamaño"></i></div></div>
+<div class="fondos">
+  <div role="group" aria-label="Fondo del escenario">
+    <button data-fondo="radio" aria-pressed="true">Radio lunar</button>
+    <button data-fondo="clasico" aria-pressed="false">Clásico</button>
+  </div>
+  <label><input type="checkbox" id="fondo-obs"> Incluir fondo en OBS</label>
+</div></section>
+<aside class="win"><div class="win__bar"><span id="titulo-panel"></span></div><div class="win__body">
+<label id="elegir-personaje">Personaje<select id="modelo"></select></label>
+
+<div id="panel-directo" role="tabpanel">
 <h2>Expresiones</h2><div id="poses"></div>
 <label class="fila"><input type="checkbox" id="auto" checked> Parpadeo automático</label>
 <h2>Voz</h2>
@@ -15,5 +66,72 @@
 <label for="umbral">Umbral de voz <output id="valor">2 %</output></label>
 <input id="umbral" type="range" min="0.3" max="15" value="2" step="0.1">
 <small id="aviso" role="status">Mantén pulsada la barra espaciadora para hablar sin micrófono.</small>
-</aside></main>
-<script src="catalogo.js"></script><script src="motor.js"></script></html>
+</div>
+
+<div id="panel-ropa" role="tabpanel" hidden>
+<p class="nota" id="sin-servidor" hidden>Modo prueba: puedes cambiar de ropa, pero no se guarda. Para editar, abre <b>Abrir editor.cmd</b> en la carpeta del proyecto.</p>
+<h2>Conjuntos</h2><div id="conjuntos" class="chips"></div>
+<div class="pareja con-servidor"><button id="deshacer">Deshacer</button><button id="guardar-conjunto">Guardar conjunto</button></div>
+<h2>Prendas</h2><div id="prendas"></div>
+<div id="ajustes" hidden><h2 id="ajustes-titulo"></h2><small>Arrastra la prenda sobre el personaje para moverla y tira de la esquina para cambiar su tamaño.</small><div id="controles"></div><button id="retirar">Sacar del vestuario</button></div>
+<div id="colores"></div>
+<div class="con-servidor">
+<details><summary>Agregar una prenda</summary>
+<form id="nueva"><label>Imagen PNG transparente o SVG<input type="file" name="imagen" accept=".png,.svg" required></label>
+<label>Nombre<input name="nombre" maxlength="80" required></label>
+<label>Dónde va<select name="zona"><option value="torso">Torso</option><option value="cuello">Cuello</option><option value="cara">Cara</option><option value="cabeza">Cabeza</option><option value="detras">Detrás</option></select></label>
+<label>Origen y permiso de uso<input name="procedencia" maxlength="300" placeholder="Por ejemplo: dibujo propio"></label>
+<button class="principal">Agregar y poner</button></form></details>
+<button id="exportar">Exportar los cuatro PNG</button>
+</div>
+<small id="aviso-ropa" role="status"></small>
+</div>
+
+<div id="panel-capas" role="tabpanel" hidden>
+  <div class="barra-capas"><h2>Capas <output id="cuenta"></output></h2><button id="atras-capa">Deshacer</button></div>
+  <small id="info-capa" role="status"></small>
+  <div class="prueba-capas" aria-label="Probar expresión"></div>
+  <details id="alta-capa" class="con-servidor">
+    <summary>＋ Subir capas</summary>
+    <form id="crear-capa">
+      <label>PNG transparente o SVG<input type="file" accept=".png,.svg" name="imagen" multiple required></label>
+      <label>Nombre para una sola imagen<input name="nombre" maxlength="80" placeholder="Se usará el nombre del archivo"></label>
+      <div id="campos-alta"></div>
+      <label>Procedencia<input name="procedencia" maxlength="300" placeholder="Dibujo propio, artista o licencia"></label>
+      <button class="principal">Añadir al personaje</button>
+    </form>
+  </details>
+  <div class="barra-capas"><label>Grupo<select id="grupo-capa"></select></label><button id="todo-grupo" hidden></button></div>
+  <label class="fila con-servidor" id="fila-grupo" hidden><input type="checkbox" id="tinte-grupo"> Aplicar color a todo el grupo</label>
+  <small>Las capas de arriba van delante. Pulsa una para editarla.</small>
+  <div id="pila"></div>
+  <div id="editar-capa"></div>
+  <label class="fila con-servidor"><input id="base-capa" type="checkbox"> Mostrar el PNG base bajo las capas</label>
+  <div class="pareja con-servidor"><button id="guardar-capas">Guardar conjunto</button><button id="exportar-capas">Exportar 4 PNG</button></div>
+  <small>Recupera los conjuntos desde Ropa. Prueba las cuatro poses desde Directo.</small>
+  <p><a id="relieve" target="_blank" rel="noopener" href="../relieve/index.html">Abrir relieve 3D ↗</a></p>
+</div>
+
+<div id="panel-ia" role="tabpanel" hidden>
+<p class="nota" id="ia-falta" hidden></p>
+<div id="charla" aria-live="polite"></div>
+<form id="pedido"><label for="motor">Quién lo hace</label><select id="motor"><option value="claude">Claude</option><option value="codex">Codex</option></select>
+<textarea id="mensaje" rows="3" maxlength="4000" aria-label="Qué quieres cambiar" placeholder="Hazle un chaleco turquesa con una luna dorada"></textarea>
+<div class="pareja"><button class="principal" id="enviar">Pedir cambio</button><button type="button" id="parar" disabled>Parar</button></div></form>
+<small>Usa tu sesión y tu plan de Claude Code o Codex. Recibe tu mensaje, el vestuario y una imagen del personaje. No recibe audio.</small>
+</div>
+
+<div id="panel-mando" role="tabpanel" hidden>
+<p class="nota" id="mando-falta" hidden>El mando necesita la app completa. Abre <b>Abrir editor.cmd</b> en la carpeta del proyecto.</p>
+<div class="con-servidor">
+<h2>Desde el móvil</h2>
+<button id="movil" class="principal">Conectar móvil</button>
+<div id="movil-listo" hidden><img id="qr" alt="Código QR para abrir el mando en el móvil"><p class="direccion" id="movil-direccion"></p></div>
+<small id="aviso-mando" role="status"></small>
+<h2>En este PC</h2>
+<button id="abrir-mando">Abrir el mando en otra ventana</button>
+<small>El mando cambia expresiones, voz, parpadeo y ropa. El micrófono solo se enciende desde esta ventana.</small>
+</div></div>
+</div></aside></main>
+<dialog id="dialogo"><form method="dialog"><label id="dialogo-texto" for="dialogo-valor"></label><input id="dialogo-valor" maxlength="80"><div class="pareja"><button value="si" class="principal">Aceptar</button><button value="no" formnovalidate>Cancelar</button></div></form></dialog>
+<script src="catalogo.js"></script><script src="compositor.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="capas.js"></script></html>

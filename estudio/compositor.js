@@ -1,0 +1,111 @@
+// Une personaje y ropa en los cuatro estados. Lo usan el estudio y la captura, para que ambos muestren lo mismo.
+const archivos = ['reposo','habla','parpadeo','habla-parpadeo'];
+const zonasDetras = ['detras'], zonasMedio = ['torso','cuello'], zonasFrente = ['cara','cabeza'];
+globalThis.vestuarios ??= {};
+const imagenesListas = new Map();
+const posesCapa={siempre:[0,1,2,3],abiertos:[0,1],cerrados:[2,3],silencio:[0,2],hablando:[1,3],reposo:[0],habla:[1],parpadeo:[2],ambos:[3]};
+function dibujarPieza(x,p,img){
+  x.save();
+  x.translate(p.x,p.y); x.rotate((p.giro??0)*Math.PI/180);
+  x.globalAlpha=p.opacidad??1; x.filter=filtro(p);
+  const alto=p.ancho*img.naturalHeight/img.naturalWidth;
+  x.drawImage(img,-p.ancho/2,-alto/2,p.ancho,alto);
+  x.restore();
+}
+function conjuntoIgual(v,c){
+  if(!c.piezas) return true;
+  const visibles=lista=>JSON.stringify((lista??[]).filter(p=>p.visible));
+  return !!v.ocultarBase===!!c.ocultarBase && visibles(v.piezas)===visibles(c.piezas);
+}
+function cargarImagen(ruta){
+  if(!imagenesListas.has(ruta)){
+    imagenesListas.set(ruta,new Promise(ok=>{
+      const img=new Image();
+      img.onload=()=>ok(img);
+      img.onerror=()=>{imagenesListas.delete(ruta);ok(null)};
+      img.src=ruta;
+    }));
+  }
+  return imagenesListas.get(ruta);
+}
+// Lee el vestuario con una etiqueta script: funciona sin servidor. Un personaje sin vestuario devuelve null.
+function leerVestuario(id){
+  return new Promise(ok=>{
+    const s=document.createElement('script');
+    const fin=valor=>{s.remove();ok(valor)};
+    s.onload=()=>fin(vestuarios[id] ?? null);
+    s.onerror=()=>fin(null);
+    s.src='../personajes/'+id+'/vestuario.js?t='+Date.now();
+    document.head.append(s);
+  });
+}
+function filtro(o){
+  const f=`hue-rotate(${o.tono??0}deg) saturate(${o.saturacion??1}) brightness(${o.brillo??1})`;
+  return f==='hue-rotate(0deg) saturate(1) brightness(1)' ? 'none' : f;
+}
+function lienzo(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+async function componer(id,vest){
+  const raiz='../personajes/'+id+'/', fallos=[];
+  const traer=async ruta=>{
+    const img=await cargarImagen(raiz+ruta);
+    if(!img) fallos.push(ruta.split('?')[0]);
+    return img;
+  };
+  const piezas=await Promise.all((vest?.piezas??[]).filter(p=>p.visible).map(async p=>({p,img:await traer(p.archivo)})));
+  const capas=vest?.ocultarBase ? {} : vest?.capas ?? {};
+  const bases=vest?.ocultarBase ? Array(4).fill(await traer('png/reposo.png')) : await Promise.all(archivos.map(n=>traer('png/'+n+'.png')));
+  const mascara=capas.cabeza && await traer(capas.cabeza);
+  const cuerpo=capas.cuerpo && await traer(capas.cuerpo);
+  const tintes=[];
+  for(const [parte,t] of Object.entries(capas.tintes ?? {})){
+    const ajuste=vest.aspecto?.[parte];
+    if(!ajuste || filtro(ajuste)==='none') continue;
+    const img=await traer(t.mascara);
+    if(img) tintes.push({img,ajuste,estados:t.estados ?? [0,1,2,3]});
+  }
+  const puestas=[];
+  for(const p of vest?.puesto ?? []){
+    const prenda=vest.prendas[p], img=prenda && await traer(prenda.archivo);
+    if(img) puestas.push({prenda,img});
+  }
+  const ref=bases.find(Boolean), W=ref?.naturalWidth ?? 1254, H=ref?.naturalHeight ?? 1254;
+  const cuadros=bases.map((base,n)=>{
+    const c=lienzo(W,H), x=c.getContext('2d');
+    const vestir=zonas=>{
+      for(const zona of zonas) for(const {prenda:p,img} of puestas) if(p.zona===zona){
+        dibujarPieza(x,p,img);
+      }
+    };
+    const plano=nombre=>{
+      for(const {p,img} of piezas) if(img && p.plano===nombre && posesCapa[p.estado]?.includes(n)) dibujarPieza(x,p,img);
+    };
+    plano('fondo'); vestir(zonasDetras);
+    if(!base) return c;
+    if(vest?.ocultarBase){
+      plano('cuerpo'); vestir(zonasMedio); plano('rostro'); vestir(zonasFrente); plano('frente');
+      return c;
+    }
+    const cabeza=lienzo(W,H), y=cabeza.getContext('2d');
+    y.drawImage(base,0,0);
+    for(const t of tintes) if(t.estados.includes(n)){
+      const capa=lienzo(W,H), z=capa.getContext('2d');
+      z.filter=filtro(t.ajuste); z.drawImage(base,0,0); z.filter='none';
+      z.globalCompositeOperation='destination-in'; z.drawImage(t.img,0,0,W,H);
+      y.drawImage(capa,0,0);
+    }
+    if(mascara && cuerpo){
+      y.globalCompositeOperation='destination-in'; y.drawImage(mascara,0,0,W,H);
+      x.drawImage(cuerpo,0,0,W,H);
+      plano('cuerpo');
+      vestir(zonasMedio);
+      x.drawImage(cabeza,0,0);
+    }else{
+      x.drawImage(cabeza,0,0);
+      plano('cuerpo');
+      vestir(zonasMedio);
+    }
+    plano('rostro'); vestir(zonasFrente); plano('frente');
+    return c;
+  });
+  return {cuadros,fallos:[...new Set(fallos)]};
+}

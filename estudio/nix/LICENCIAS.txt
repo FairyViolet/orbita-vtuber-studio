@@ -1,0 +1,14 @@
+Estilo «vestidor gótico» de Mi Mundo Nix (https://ultravioletfairy.neocities.org), web de Iris.
+encaje.webp, lazo.webp y los cuatro iconos del menú (dentro de index.html): gráficos de esa web, copiados el 30/12/2026.
+Encaje y lazo figuran allí como dibujos propios. Los iconos no tienen nota de origen: confirmarla antes de publicar Órbita.
+icono-*.png, orbita.ico: recorte de personajes/luma/png/reposo.png.
+
+Tipografías con licencia SIL Open Font License 1.1 (https://openfontlicense.org), sin modificar salvo el recorte de caracteres:
+  titulos.woff2    Cherry Bomb One. Copyright 2019 The Cherry Bomb Project Authors
+  marca.woff2      Jacquard 24. Copyright 2023 The Soft Type Project Authors
+  pixel.woff2      Pixelify Sans. Copyright 2021 The Pixelify Sans Project Authors
+  texto*.woff2     Exo 2. Copyright 2013 The Exo 2 Project Authors
+  datos.woff2      Share Tech Mono. Copyright 2012 Carrois Type Design, Ralph du Carrois
+  cifras.woff2     Cifras de Silkscreen, de Jason Kottke, copiadas de Mi Mundo Nix
+
+qrcode.js: qrcode-generator 2.0.4, licencia MIT. Copyright 2009 Kazuhiko Arase
