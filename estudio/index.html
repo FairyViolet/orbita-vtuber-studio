@@ -90,12 +90,15 @@
 <small id="aviso-vista" role="status"></small>
 <small>Elige 2D o 3D debajo del escenario. En 3D arrastra al personaje para girarlo. Su relieve se esculpe en Capas → Abrir relieve 3D.</small>
 <div class="con-servidor"><h2>Cara con iPhone</h2>
-<form id="cara"><label>Dirección del iPhone<input id="cara-ip" inputmode="decimal" placeholder="192.168.1.20" required></label>
+<form id="cara"><label>Aplicación del iPhone<select id="cara-app"><option value="vts">VTube Studio</option><option value="ifacial">iFacialMocap</option></select></label>
+<small id="cara-guia"></small>
+<label>Dirección del iPhone<input id="cara-ip" inputmode="decimal" placeholder="192.168.1.20" required></label>
 <button class="principal" id="cara-boton">Seguir mi cara</button></form>
 <button id="cara-centrar" hidden>Esta es mi postura de frente</button>
 <label class="fila"><input type="checkbox" id="cara-espejo"> Invertir izquierda y derecha</label>
+<label>Exageración de los gestos <output id="cara-fuerza-v"></output><input id="cara-fuerza" type="range" min="60" max="180" step="10"></label>
 <small id="aviso-cara" role="status"></small>
-<small>Usa la app iFacialMocap y un iPhone con Face ID en el mismo wifi. Solo llegan los gestos, no la imagen.</small></div>
+<small>El iPhone y el PC deben estar en el mismo wifi. Solo llegan los gestos, no la imagen. Con el modo Vivo sigue mirada, cejas, guiños, sonrisa y torso; en el modo PNG, cabeza, boca y ojos.</small></div>
 <h2>Voz</h2>
 <button id="mic">Activar micrófono</button>
 <meter id="nivel" min="0" max="0.15" value="0"></meter>

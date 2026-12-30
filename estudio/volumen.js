@@ -40,7 +40,7 @@ function movimiento(t,voz,cuanto){
     alza:k*(.007*(1+s(t*1.9))+voz*.008*Math.abs(s(t*6.6)))};
 }
 // Suma el gesto del iPhone al vaivén. Se suaviza para quitar el temblor del sensor.
-const cara={dato:null,giro:0,inclinacion:0,ladeo:0};
+const cara={dato:null,fuerza:1,giro:0,inclinacion:0,ladeo:0};
 function seguirCara(m,dt,espejo){
   const d=cara.dato, k=Math.min(1,dt*(d?14:4)), tope=(v,t)=>Math.max(-t,Math.min(t,v));
   const s=espejo?-1:1, meta={giro:d?tope(d.giro*s,28):0,inclinacion:d?tope(d.inclinacion,16):0,ladeo:d?tope(d.ladeo*s,16):0};

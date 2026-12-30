@@ -15,6 +15,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'orbita con espacio '));
 for (const d of ['estudio', 'personajes']) fs.cpSync(path.join(AQUI, '..', d), path.join(TMP, d), {recursive: true, filter: f => !/historial|exportados|\.editando/.test(f)});
 fs.mkdirSync(path.join(TMP, 'entrada'));
 process.env.ORBITA_RAIZ = TMP;
+// Puertos propios: las pruebas no deben tropezar con un seguimiento real encendido.
+Object.assign(process.env, {ORBITA_VTS_PUERTO: '0', ORBITA_VTS_DESTINO: '24412'});
 const {aplicar, leer} = await import('./vestuario.mjs');
 const procesos = [];
 after(() => { procesos.forEach(p => p.kill()); fs.rmSync(TMP, {recursive: true, force: true, maxRetries: 5}); });
@@ -249,13 +251,40 @@ test('puente OBS: contraseña, fuente nueva, fuente existente y escenas',async()
   assert.equal((await obs({op:'desconectar'},url)).conectado,false);
   s.closeAllConnections();s.close();
 });
-test('iPhone: lee gestos, descarta basura y solo acepta direcciones de casa',async()=>{
-  const {leerCuadro,cara}=await import('./seguimiento.mjs');
-  const c=leerCuadro('mouthSmile_R&0|eyeBlink_L&80|eyeBlink_R&60|jawOpen&33|=head#-21.48,-6.03,-6.6,-0.03,-0.1,-0.6|rightEye#6,2,0|leftEye#6,-1,0|');
-  assert.deepEqual(c,{x:-21.48,y:-6.03,z:-6.6,boca:33,ojos:70});
-  assert.equal(leerCuadro('jawOpen-12|=head#1,2,3,0,0,0|').boca,12);
+test('iPhone: lee gestos de las dos aplicaciones, descarta basura y solo acepta direcciones de casa',async()=>{
+  const {leerCuadro,leerVts,cara}=await import('./seguimiento.mjs');
+  const c=leerCuadro('mouthSmile_R&40|eyeBlink_L&80|eyeBlink_R&60|jawOpen&33|inventado&9|=head#-21.48,-6.03,-6.6,-0.03,-0.1,-0.6|rightEye#6,2,0|leftEye#6,-1,0|');
+  // Los lados se guardan como en un espejo: el ojo izquierdo de la persona es «Right».
+  assert.deepEqual(c.gestos,{mouthSmileLeft:.4,eyeBlinkRight:.8,eyeBlinkLeft:.6,jawOpen:.33});
+  assert.deepEqual([c.giro,c.lugar],[[-6.03,-21.48,6.6],[-3,-10,60]]);
+  assert.equal(leerCuadro('jawOpen-12|=head#1,2,3,0,0,0|').gestos.jawOpen,.12);
   for(const mal of ['','hola','jawOpen&5|=head#a,b,c|','=head#1,2,3|']) assert.equal(leerCuadro(mal),null);
-  for(const ip of ['8.8.8.8','casa','']) await assert.rejects(cara({op:'activar',ip}),/dirección del iPhone/);
+  const paquete=x=>JSON.stringify({Timestamp:1,Hotkey:-1,FaceFound:true,Rotation:{x:10,y:-5,z:2},Position:{x:1,y:2,z:3},EyeLeft:{x:0,y:4,z:0},EyeRight:{x:0,y:4,z:0},BlendShapes:[{k:'JawOpen',v:.5},{k:'EyeBlinkLeft',v:7},{k:'__proto__',v:1},{k:'Inventado',v:1}],...x});
+  const v=leerVts(paquete({Hotkey:3}));
+  assert.deepEqual([v.gestos,v.giro,v.ojoI,v.tecla],[{jawOpen:.5,eyeBlinkLeft:1},[10,-5,2],[0,4,0],3]);
+  assert.equal(leerVts(paquete({FaceFound:false,BlendShapes:[]})).cara,false);
+  for(const mal of ['','{}','null','[]',paquete({Rotation:null}),paquete({BlendShapes:[]}),paquete({BlendShapes:[null,{k:5,v:1}]})]) assert.equal(leerVts(mal),null);
+  for(const ip of ['8.8.8.8','100.64.0.1','casa','']) for(const app of ['vts','ifacial']) await assert.rejects(cara({op:'activar',ip,app}),/dirección del iPhone/);
+  await assert.rejects(cara({op:'activar',ip:'127.0.0.1',app:'otra'}),/Elige/);
+});
+test('iPhone: pide los datos a VTube Studio, ignora a otros equipos y se apaga del todo',async()=>{
+  const dgram=(await import('node:dgram')).default, {cara,estadoCara}=await import('./seguimiento.mjs');
+  const tel=dgram.createSocket('udp4');await new Promise(ok=>tel.bind(Number(process.env.ORBITA_VTS_DESTINO),'127.0.0.1',ok));
+  const pedido=new Promise(ok=>tel.once('message',(b,de)=>ok([JSON.parse(b),de.port])));
+  await cara({op:'activar',ip:'127.0.0.1',app:'vts'});
+  const [p,puerto]=await pedido;
+  assert.equal(p.messageType,'iOSTrackingDataRequest');assert.deepEqual(p.ports,[puerto]);assert.ok(p.time>=.5 && p.time<=10 && p.sentBy);
+  const enviar=(d,s=tel)=>new Promise(ok=>s.send(d,puerto,'127.0.0.1',ok)), esperar=async f=>{for(let i=0;i<100 && !f();i++) await new Promise(r=>setTimeout(r,10));assert.ok(f())};
+  // Otra dirección de este mismo equipo hace de intruso.
+  const intruso=dgram.createSocket('udp4');
+  const hay=await new Promise(ok=>{intruso.once('error',()=>ok(false));intruso.bind(0,'127.0.0.2',()=>ok(true))});
+  const cuerpo=x=>JSON.stringify({FaceFound:x,Rotation:{x:1,y:1,z:1},BlendShapes:[{k:'JawOpen',v:.1}]});
+  if(hay){await enviar(cuerpo(true),intruso);await new Promise(r=>setTimeout(r,60));assert.equal(estadoCara().recibiendo,false)}
+  await enviar(cuerpo(true));await esperar(()=>estadoCara().cara);
+  await enviar(cuerpo(false));await esperar(()=>estadoCara().recibiendo && !estadoCara().cara);
+  assert.equal((await cara({op:'parar'})).activo,false);
+  const libre=dgram.createSocket('udp4');await new Promise((ok,mal)=>{libre.once('error',mal);libre.bind(puerto,'127.0.0.1',ok)});
+  for(const s of [libre,intruso,tel]) try{s.close()}catch{}
 });
 test('Luz de luna se puede animar y conserva sus conjuntos anteriores',async()=>{
   const {faltaPara}=await import('../estudio/vivo-armado.mjs'), v=leer('iris-luna');

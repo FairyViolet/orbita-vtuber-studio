@@ -1,11 +1,12 @@
 // Modo Vivo: mueve las capas del personaje con el motor Live2D de estudio/vivo/.
 // El modo PNG no depende de este archivo. Necesita la app (servidor local), porque el navegador no deja usar la gráfica con archivos sueltos.
 import {faltaPara, entre} from './vivo-armado.mjs';
+import {CaraIphone} from './vivo-iphone.mjs';
 import {Actor, EXPRESIONES, GESTOS, RAIZ_VIVO, cargarMotor, firmar, mezcla, montarCuerpo} from './vivo-cuerpo.mjs';
 
 let motor=null, cuerpo=null, firma='', encendido=false, reloj, antes=0, montando=null, repetir=false;
 let frase=null, pesoCamara=0, datosCamara=null, camara=null, raton=[0,0], imagenViva=false;
-const actor=new Actor();
+const actor=new Actor(), iphone=new CaraIphone();
 const decir=t=>{ui('aviso-vivo').textContent=t};
 
 function bocaDe(t){
@@ -13,7 +14,7 @@ function bocaDe(t){
   let y=0, forma=null;
   if(voz) y=entre(.22+(nivelVoz-Number(ui('umbral').value)/100)*9,.2,1);
   if(tecla||remoto) y=Math.max(y,.38+.3*Math.sin(t*17)+.18*Math.sin(t*29.3));
-  if((pose&1) || cara.dato?.boca) y=Math.max(y,.6);
+  if(pose&1) y=Math.max(y,.6);
   if(frase){
     const ms=t*1000-frase.inicio;
     while(frase.n<frase.segmentos.length-1 && ms>=frase.segmentos[frase.n+1].startMs) frase.n++;
@@ -72,15 +73,19 @@ function cuadro(){
   if(!imagenViva || !cuerpo || !vest) return;
   const t=performance.now()/1000, dt=entre(t-antes,0,.1);antes=t;
   try{
-    if(camara){
+    // Si el iPhone y la cámara siguen la cara a la vez, manda el iPhone, que es más preciso.
+    const delTelefono=cara.dato?iphone.leer(cara.fuerza,!directo.espejo):null;
+    if(delTelefono){datosCamara=delTelefono;pesoCamara=mezcla(pesoCamara,1,1-Math.exp(-6*dt));camara?.step(AJUSTES_CAMARA)}
+    else if(camara){
       const r=camara.step(AJUSTES_CAMARA), visto=!!r.params && r.telemetry.faceDetected!==false;
-      if(visto) datosCamara=r.params;
+      // Acercarse agranda al personaje: se modera para que el pelo no toque el borde del lienzo.
+      if(visto) datosCamara={...r.params,ParamBodyPosZ:(r.params.ParamBodyPosZ ?? 0)*.35};
       pesoCamara=mezcla(pesoCamara,visto?1:0,1-Math.exp(-4*dt));
       const s=visto?'Cámara encendida: sigo tu cara. La imagen no se muestra, no se graba ni sale de este PC.':'Cámara encendida, pero no encuentro tu cara. Colócate de frente y con luz.';
       if(t%1<.02 || !visto!==camara.perdida){camara.perdida=!visto;ui('aviso-camara').textContent=s}
     }else pesoCamara=mezcla(pesoCamara,0,1-Math.exp(-4*dt));
     cuerpo.sincronizar(vest,estadoActual());
-    const valores=actor.calcular(t,dt,{boca:bocaDe(t),cerrados:blink||(pose&2)||cara.dato?.ojos,cabeza:cara,camara:datosCamara,peso:pesoCamara,raton:ui('seguir-raton').checked?raton:null});
+    const valores=actor.calcular(t,dt,{boca:bocaDe(t),cerrados:blink||(pose&2),camara:datosCamara,peso:pesoCamara,raton:ui('seguir-raton').checked?raton:null});
     cuerpo.finura=finuraDe(cuerpo);cuerpo.pintar(valores,dt,t);contarVivo(valores);
     // Mientras colocas una prenda ves el dibujo quieto, para acertar con el sitio. La salida sigue viva.
     const quieto=editando || !ui('marco').hidden;
@@ -162,7 +167,9 @@ addEventListener('pointermove',e=>{const r=ui('escena').getBoundingClientRect();
 document.documentElement.addEventListener('pointerleave',()=>{raton=[0,0]});
 addEventListener('pagehide',()=>encender(false,false));
 
-globalThis.vivo={get pinta(){return encendido && imagenViva},get encendido(){return encendido},actuar};
+globalThis.vivo={get pinta(){return encendido && imagenViva},get encendido(){return encendido},actuar,centrarIphone(){iphone.centrar()},olvidarIphone(){iphone.olvidar()},
+  // Los ocho botones de pantalla de VTube Studio en el teléfono eligen las ocho caras, en el mismo orden que aquí.
+  deIphone(dato){const n=iphone.recibir(dato?.fino);if(n) actuar({expresion:Object.keys(EXPRESIONES)[n-1]})}};
 let espera;
 document.addEventListener('vestuario',()=>{mostrar();clearTimeout(espera);if(encendido) espera=setTimeout(montar,firma?180:0)});
 document.addEventListener('editor-listo',()=>{if(servidor) iniciar()});

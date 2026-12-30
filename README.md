@@ -93,7 +93,14 @@ El 3D es un relieve frontal con giros de hasta 28°. No tiene espalda, brazos ar
 
 ### Cara con iPhone
 
-Instala [iFacialMocap](https://www.ifacialmocap.com/) (de pago; iFacialMocapTr es la prueba gratuita), ábrela en el mismo wifi y escribe en **directo → Cara con iPhone** la dirección que muestra la app. Sigue el giro de la cabeza, la boca y los párpados con la cámara frontal. El LiDAR trasero no se usa para la cara. Si Windows pregunta, permite solo redes privadas. Si gira al revés, marca **Invertir izquierda y derecha**.
+1. Instala [VTube Studio](https://denchisoft.com/) en el iPhone. Según su [documentación](https://github.com/DenchiSoft/VTubeStudio/wiki/Sending-data-to-VSeeFace), enviar los datos a otro programa no exige la versión Pro.
+2. En sus ajustes, al final de la primera pestaña, activa **3rd Party PC Clients** y pulsa **Show IP List**.
+3. En Órbita enciende el **modo Vivo** y ve a **directo → Cara con iPhone**. Elige VTube Studio, escribe la dirección y pulsa **Seguir mi cara**.
+4. Mira al frente y pulsa **Esta es mi postura de frente**.
+
+Con el modo Vivo el personaje sigue la cabeza, el torso, la mirada, cada párpado, las cejas, la sonrisa, la apertura de la boca, las mejillas y la lengua. En el modo PNG solo hay cuatro dibujos, así que sigue el giro de la cabeza, la boca y los ojos. **Exageración de los gestos** los hace más o menos marcados. Los ocho botones de pantalla de VTube Studio eligen las ocho caras del modo Vivo.
+
+También sirve [iFacialMocap](https://www.ifacialmocap.com/) (de pago). Si gira al revés, marca **Invertir izquierda y derecha**. El iPhone y el PC deben estar en el mismo wifi y Windows debe permitir Node.js en ese tipo de red, pública o privada.
 
 ### Kinect v2
 

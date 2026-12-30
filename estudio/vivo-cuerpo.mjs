@@ -111,7 +111,7 @@ const nadaMas=matchMedia('(prefers-reduced-motion: reduce)');
 export class Actor{
   valor={};expresion='normal';gestos=[];boca=0;abierto=1;mira=[0,0];proximaMira=0;
   gesto(id){if(GESTOS[id]) this.gestos.push({id,inicio:performance.now()})}
-  calcular(t,dt,{boca:[y,forma]=[0,null],cerrados=false,camara=null,peso=0,raton=null,cabeza=null}={}){
+  calcular(t,dt,{boca:[y,forma]=[0,null],cerrados=false,camara=null,peso=0,raton=null}={}){
   const {valor}=this;
   const q={ParamAngleX:0,ParamAngleY:0,ParamAngleZ:0,ParamBodyAngleX:0,ParamBodyAngleY:0,ParamBodyAngleZ:0,ParamEyeBallX:0,ParamEyeBallY:0,ParamMouthForm:.25,ParamMouthOpenY:0,ParamEyeLSmile:0,ParamEyeRSmile:0,ParamBrowLY:0,ParamBrowRY:0,ParamBrowLAngle:0,ParamBrowRAngle:0,ParamCheek:.22,ParamMouthX:0,ParamMouthFunnel:0,ParamMouthPucker:0,ParamEyeLOpen:1,ParamEyeROpen:1,ParamArmL:0,ParamArmR:0,ParamBodyPosX:0,ParamBodyPosY:0};
   const calma=nadaMas.matches?0:1-peso;
@@ -121,15 +121,14 @@ export class Actor{
   if(calma && t>this.proximaMira){this.proximaMira=t+1.4+Math.random()*3;this.mira=Math.random()<.5?[0,0]:[Math.random()*.5-.25,Math.random()*.3-.15]}
   q.ParamEyeBallX=calma*this.mira[0];q.ParamEyeBallY=calma*this.mira[1];
   if(raton){q.ParamAngleX+=raton[0]*20;q.ParamAngleY+=raton[1]*15;q.ParamEyeBallX+=raton[0]*.7;q.ParamEyeBallY+=raton[1]*.6;q.ParamBodyAngleX+=raton[0]*5}
-  // Giros del iPhone, ya suavizados, en grados.
-  if(cabeza){q.ParamAngleX+=cabeza.giro*1.1;q.ParamAngleY-=cabeza.inclinacion*1.1;q.ParamAngleZ+=cabeza.ladeo;q.ParamBodyAngleX+=cabeza.giro*.25}
   if(camara) for(const k in camara) q[k]=mezcla(q[k] ?? 0,camara[k],peso);
   const poner=e=>{for(const k in e){const v=e[k];if(k==='ojos') {q.ParamEyeLOpen*=v;q.ParamEyeROpen*=v} else if(k==='sonrisa') q.ParamEyeLSmile=q.ParamEyeRSmile=Math.max(v,q.ParamEyeLSmile);else if(SUMAN.test(k) && !k.includes('Brow')) q[k]=(q[k] ?? 0)+v;else if(k==='ParamMouthOpenY') q[k]=Math.max(q[k],v);else if(k==='ParamEyeLOpen') q[k]*=v;else q[k]=v}};
   poner(EXPRESIONES[this.expresion][1]);
   this.gestos=this.gestos.filter(g=>{const s=(t*1000-g.inicio)/GESTOS[g.id][1];if(s<1) poner(GESTOS[g.id][2](Math.max(0,s)));return s<1});
   if(forma) for(const k of ['ParamMouthForm','ParamMouthFunnel','ParamMouthPucker']) q[k]=mezcla(q[k],forma[k],.7);
   // Cada valor va hacia su meta sin saltos: la boca y los párpados rápido, los giros despacio.
-  const paso=r=>dt?1-Math.exp(-r*dt):1;
+  // La cámara y el iPhone ya llegan suavizados: con ellos se responde antes, para que no se note retraso.
+  const pronto=1+2.5*peso, paso=r=>dt?1-Math.exp(-r*pronto*dt):1;
   this.boca=mezcla(this.boca,Math.max(y,q.ParamMouthOpenY),paso(26));this.abierto=mezcla(this.abierto,cerrados?0:1,paso(38));
   for(const k in q) if(k!=='ParamMouthOpenY') valor[k]=mezcla(valor[k] ?? q[k],q[k],paso(/Eye(L|R)Open/.test(k)?30:/Mouth/.test(k)?20:/EyeBall/.test(k)?16:11));
   valor.ParamMouthOpenY=this.boca;

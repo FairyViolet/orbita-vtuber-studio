@@ -1,5 +1,7 @@
 # Órbita · Inicio y relevo para Claude y Codex
 
+**30/12/2026 · Seguimiento completo con iPhone.** Antes se usaban 5 datos del teléfono; ahora los 52 gestos, con mirada, cejas, guiños, sonrisa, boca gradual, lengua y torso. Se añade VTube Studio como aplicación. Pruebas en Linux con un iPhone simulado: 21 de 21 en Node, `probar-directo` y un recorrido del modo Vivo con las dos aplicaciones y la salida de OBS. **Sin verificar:** un iPhone real, el wifi de Windows y el sentido de los giros de iFacialMocap.
+
 **30/12/2026 · Novena entrega.** Cuerpo entero: encuadres Entero, Medio y Busto en el estudio y en OBS, brazos y ropa en el modo Vivo, ocho personajes libres por capas y el primer boceto de [Iris · Luna anime](../personajes/luna-anime/README.md).
 
 **30/12/2026 · Octava entrega.** Personajes animables: **modo Vivo** en el estudio y en OBS, acabado **Capas 2D** para Blender y Luz de luna separada en 31 capas. Reúne también el tocador y la ventana de LangCore que Codex dejó a medias.
@@ -54,7 +56,7 @@ La voz usa amplitud RMS, no fonemas. Umbral inicial: 2 %; retención de boca abi
 
 **Directo y OBS.** [salida.html](../estudio/salida.html) es la fuente de navegador: recibe el estado por `/api/eventos` y compone al personaje por su cuenta. [volumen.js](../estudio/volumen.js) dibuja el 3D y lo comparten estudio, salida y taller. [directo.js](../estudio/directo.js) guarda la vista elegida. [obs.mjs](../herramientas/obs.mjs) habla con OBS solo en `127.0.0.1` y no guarda la contraseña. El relieve del taller queda en `personajes/<id>/relieve.js`; no lo edites a mano.
 
-**Cara con iPhone.** [seguimiento.mjs](../herramientas/seguimiento.mjs) abre el puerto UDP 49983 solo mientras está activo y descarta lo que no venga de la dirección indicada. Recibe números de gestos, nunca imagen.
+**Cara con iPhone.** [seguimiento.mjs](../herramientas/seguimiento.mjs) entiende VTube Studio (pide los datos al UDP 21412 del teléfono y escucha en 11125 o en otro libre) e iFacialMocap (UDP 49983). El puerto solo está abierto mientras se usa y se descarta lo que no venga de la dirección indicada. Recibe números de gestos, nunca imagen. Los dos formatos se convierten a uno común y llegan por el evento `cara`: datos simples para PNG, 3D, mando y OBS, y `fino` (52 gestos, giro, posición y ojos) solo para el estudio. [vivo-iphone.mjs](../estudio/vivo-iphone.mjs) lo traduce con `IPhoneVtsTracker` de LangCore a los mismos valores que la cámara; al perder la cara, el personaje vuelve poco a poco al reposo.
 
 **Claude Code.** `.mcp.json` ya da de alta `orbita`; hay que aprobarlo al abrir la carpeta.
 
@@ -124,6 +126,8 @@ Añade una entrada cuando cambie el estado del proyecto:
 > **Decisiones o bloqueos:** … · **Siguiente acción:** …
 
 ## Registro
+
+**30/12/2026 · Unión de cuerpo entero e iPhone.** El seguimiento nuevo del iPhone y la novena entrega están juntos. Iris · Luna anime sigue a un teléfono simulado: cabeza, torso, mirada, cejas, boca y guiños, también en la salida de OBS. Acercarse a la cámara web agranda ahora al personaje menos, para que el pelo no toque el borde. Pruebas: 22 de 22 en Node, `probar-directo`, `probar-capas` y el recorrido del iPhone simulado. El iPhone no mide brazos ni piernas: los brazos se mueven con los gestos. **Sin verificar:** iPhone real y el PC de Iris.
 
 **30/12/2026 · Novena entrega: cuerpo entero.** Iris eligió el estilo de dibujo de Luma con la identidad de Luz de luna, y trabajar primero el sistema de cuerpo entero; los diseños se pulen después. Nada se sube a servicios externos. Referencia de Iris: el [Short de Twyla Wren](https://www.youtube.com/shorts/Pcr-2fB56CE); la autora explica su método, pero no ofrece su personaje ni su programa. [Lily](https://github.com/vivianhaydon/lily-live2d) solo sirve de idea: su licencia no permite modificarla.
 

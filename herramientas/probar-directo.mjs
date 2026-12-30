@@ -108,7 +108,7 @@ try{
   const tel=dgram.createSocket('udp4');await new Promise(ok=>tel.bind(4368,'127.0.0.1',ok));
   let gesto=[0,0,0,0,0];
   const saludo=once(tel,'message');
-  await e.locator('#cara-ip').fill('127.0.0.1');await e.click('#cara-boton');
+  await e.selectOption('#cara-app','ifacial');await e.locator('#cara-ip').fill('127.0.0.1');await e.click('#cara-boton');
   assert.match(String((await saludo)[0]),/^iFacialMocap_sahuasouryya/);
   const reloj=setInterval(()=>{const [x,y,z,b,j]=gesto;tel.send(`mouthSmile_R&0|eyeBlink_L&${j}|eyeBlink_R&${j}|jawOpen&${b}|=head#${x},${y},${z},0,0,-.6|rightEye#0,0,0|leftEye#0,0,0|`,4367,'127.0.0.1')},16);
   await o.waitForFunction(()=>cara.dato && cuadroActual()===0);

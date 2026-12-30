@@ -36,7 +36,7 @@ Los recuentos y enlaces de origen están en la [consulta inicial](sistema.md#inv
 - **PowerShell y FFmpeg:** reconstrucción de PNG de Luma. **FFprobe:** inspección del formato RGBA. No son requisitos de reproducción.
 - **Node.js:** necesario para el editor, la conexión con IA y las pruebas; no para abrir el estudio. Sin paquetes que instalar.
 - **qrcode-generator 2.0.4** (MIT): copia local en `estudio/nix/qrcode.js`, dibuja el código para conectar el móvil. Las tipografías OFL y los gráficos de Mi Mundo Nix están en la misma carpeta con sus [licencias](../estudio/nix/LICENCIAS.txt). Nada se descarga al usar la app.
-- **OBS Studio 32.2.2:** conexión opcional por su WebSocket y fuente de navegador, probada en una copia portátil. **iFacialMocap:** opcional y de pago, protocolo UDP simulado en las pruebas. **obs-kinect:** complemento ya presente en el OBS de Iris; no se ha probado.
+- **OBS Studio 32.2.2:** conexión opcional por su WebSocket y fuente de navegador, probada en una copia portátil. **VTube Studio para iPhone:** opcional, protocolo UDP documentado por su autor. **iFacialMocap:** opcional y de pago. Los dos se probaron solo con un teléfono simulado. **obs-kinect:** complemento ya presente en el OBS de Iris; no se ha probado.
 - **Edge o Chrome sin ventana:** fotografía al personaje para la IA y exporta los PNG.
 - **Claude Code y Codex:** opcionales. La pestaña IA usa la sesión y el plan del usuario.
 - **MCP `orbita`:** servidor propio del repositorio, no una skill externa. **Playwright del navegador integrado:** pruebas puntuales de interfaz y audio simulado. No se instaló un entorno de pruebas en el repositorio.
