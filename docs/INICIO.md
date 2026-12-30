@@ -102,7 +102,7 @@ node --test herramientas/pruebas.mjs
 | Suite ampliada (Linux y Windows) | 10 de 10. La nueva comprueba el mando, el código del móvil y lo que tiene prohibido. |
 | Ventana propia (Linux, Chrome) | Abre sin barra de navegador y al cerrarla termina el servidor. |
 | Ventana propia (Windows, Edge) | Abre sin barra, con el aspecto completo y el mando conectado en 10 de 10 aperturas; al cerrarla termina el servidor. Se corrigieron el orden de los scripts y el inicio de sesión automático de Edge en este perfil. |
-| Móvil real por wifi y cortafuegos de Windows | **Pendiente.** Windows debe tener el wifi de casa marcado como red privada. |
+| Móvil real por wifi y cortafuegos de Windows | **Pendiente.** Windows debe permitir Node.js en el tipo de red que use tu wifi, pública o privada. |
 | `Abrir editor.cmd` en Windows | Correcto el 30/12/2026: abre la ventana de Edge y al cerrarla termina el servidor. |
 | Voz física, ruido ambiente y grabación de 30 s en OBS | **Pendiente.** Comprobar labios, parpadeo automático, bordes de croma y ausencia de audio duplicado. |
 
