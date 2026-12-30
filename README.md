@@ -1,5 +1,22 @@
 # Órbita · Estudio VTuber
 
+> **Versión alpha.** Órbita está en pruebas: puede fallar y cambiar. Guarda copias de tus personajes.
+
+![Órbita con Iris · Mariposa y el editor de capas](personajes/iris/editor.png)
+
+Estudio VTuber que funciona en tu PC: personajes 2D por capas que se mueven con tu voz, tu cámara o un iPhone, editor de ropa, salida para OBS y edición con Claude o Codex.
+
+**Para probarla en Windows:** instala [Node.js](https://nodejs.org), descarga el proyecto con **Code → Download ZIP**, descomprímelo y abre **Abrir editor.cmd**.
+
+**Qué falta por probar o terminar**
+
+- El seguimiento con iPhone solo se ha probado con un teléfono simulado.
+- La salida se probó con una copia portátil de OBS, no en un directo real. El micrófono y la cámara físicos tampoco se han probado.
+- En los personajes de cuerpo entero, las piernas no se doblan. **Iris · Luna anime** es un boceto.
+- Kinect no está integrado.
+
+**Licencias:** el código es libre, con [AGPL-3.0](LICENSE). Luma, Iris y el resto del arte de FairyViolet tienen [todos los derechos reservados](ARTE.md). Los ocho personajes de Zeikar son [MIT](licencias/MIT-iki.txt).
+
 **Claude y Codex:** [inicio y estado del proyecto](docs/INICIO.md) · [reglas compartidas](AGENTS.md) · [reporte de skills](docs/SKILLS.md).
 
 [Créditos y licencias](CREDITOS.md) de todo lo que incluye Órbita.
@@ -57,7 +74,7 @@ Elige **Iris · Luna anime (boceto)**, Ember, Volt, Mint o Silver. Debajo del es
 
 Para preparar otro personaje, separa los brazos en capas llamadas «Brazo izquierdo» y «Brazo derecho» (grupo Cuerpo), y la falda y el lazo en capas «Falda» y «Lazo» (grupo Ropa). El lienzo debe ser bastante más alto que ancho.
 
-Un personaje necesita cara, ojos abiertos y cerrados y boca abierta y cerrada en capas separadas. Luma es un dibujo de una pieza y sigue en el modo de siempre. El motor es de terceros: lee sus [licencias](estudio/vivo/LICENCIAS.md) antes de publicar Órbita.
+Un personaje necesita cara, ojos abiertos y cerrados y boca abierta y cerrada en capas separadas. Luma es un dibujo de una pieza y sigue en el modo de siempre. El motor es de terceros: lee sus [licencias](estudio/vivo/LICENCIAS.md) antes de repartir tu propia versión.
 
 ## Cambiar la ropa y editar
 

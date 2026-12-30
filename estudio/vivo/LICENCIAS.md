@@ -7,7 +7,7 @@
 | `mediapipe/vision_wasm_internal.*` | Detector de caras de Google, copiado de @mediapipe/tasks-vision 0.10.35 | Apache-2.0 |
 | `mediapipe/face_landmarker.task` | Modelo de caras de MediaPipe, copiado de LangCore (revisión 4016a01) | Apache-2.0 |
 
-**Si algún día publicas o repartes Órbita** con este motor, tendrás que ofrecer también el código fuente completo de Órbita bajo la misma licencia. El uso privado no obliga a nada. No se copió ningún personaje de LangCore: sus licencias no lo permiten.
+Órbita se publica con el código abierto bajo [la misma licencia](../../LICENSE), como pide este motor. Si repartes tu propia versión, tienes que hacer lo mismo. No se copió ningún personaje de LangCore: sus licencias no lo permiten.
 
 Todo se carga desde esta carpeta; no se descarga nada al usarlo.
 

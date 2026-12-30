@@ -102,7 +102,7 @@ node --test herramientas/pruebas.mjs
 | Suite ampliada (Linux y Windows) | 10 de 10. La nueva comprueba el mando, el código del móvil y lo que tiene prohibido. |
 | Ventana propia (Linux, Chrome) | Abre sin barra de navegador y al cerrarla termina el servidor. |
 | Ventana propia (Windows, Edge) | Abre sin barra, con el aspecto completo y el mando conectado en 10 de 10 aperturas; al cerrarla termina el servidor. Se corrigieron el orden de los scripts y el inicio de sesión automático de Edge en este perfil. |
-| Móvil real por wifi y cortafuegos de Windows | **Pendiente.** El wifi del equipo figura como red pública: Iris debe marcarlo como privado si es el de casa. |
+| Móvil real por wifi y cortafuegos de Windows | **Pendiente.** Windows debe tener el wifi de casa marcado como red privada. |
 | `Abrir editor.cmd` en Windows | Correcto el 30/12/2026: abre la ventana de Edge y al cerrarla termina el servidor. |
 | Voz física, ruido ambiente y grabación de 30 s en OBS | **Pendiente.** Comprobar labios, parpadeo automático, bordes de croma y ausencia de audio duplicado. |
 
@@ -114,7 +114,7 @@ Las pruebas de navegador fueron puntuales. La suite usa solo Node.js y Edge o Ch
 2. **Validar el piloto:** probar el micrófono real y OBS siguiendo la [guía](../README.md). Registrar navegador, umbral útil y resultado, sin guardar audio en Git.
 3. **Reutilización comprobada con Iris.** Valorar más expresiones después de validar los recortes con prendas nuevas.
 4. **Elegir según el uso:** Live2D para giros y expresiones faciales; VRM para cuerpo completo. El modo Vivo ya cubre giros, gestos y cámara con capas PNG; no existe un proyecto Live2D oficial ni un avatar VRM. Personalidad y memoria son ideas futuras, no funciones actuales.
-5. **GitHub:** si se decide publicar, revisar archivos y permisos, comprobar autenticación y confirmar el destino y la visibilidad. No asumir que ya existe una copia remota.
+5. **GitHub:** el repositorio es público. Antes de subir, comprueba que no haya claves, datos personales ni arte sin permiso.
 
 ## Plantilla de relevo
 
@@ -135,7 +135,7 @@ Cambios: `compositor.js` (`esAlto`, `encuadrar`, `enCuadrado`), `directo.js`, `s
 
 Pruebas (Linux, Chromium con gráfica simulada): 21 de 21 en Node y los recorridos `probar-capas`, `probar-directo` y `probar-relieve`; encuadres, gestos, salida transparente, vista 3D, taller y arrastre de una capa en los tres encuadres con Luna anime. **Sin verificar:** PC de Iris con su gráfica, su OBS, Blender con cuerpo entero, cámara, móvil e iPhone. **Límites:** las piernas no se doblan y el vestuario de prendas de Luma no encaja en los cuerpos enteros. **Siguiente paso:** pulir el diseño de Luna anime y unir el trabajo del iPhone de otro hilo.
 
-**30/12/2026 · GitHub.** La octava entrega está en el repositorio privado [orbita-vtuber-studio](https://github.com/FairyViolet/orbita-vtuber-studio). El Git de esta carpeta no está conectado: su historial tiene otros identificadores. No hagas commit aquí sin acordarlo.
+**30/12/2026 · Alpha pública.** Iris eligió publicar Órbita en [orbita-vtuber-studio](https://github.com/FairyViolet/orbita-vtuber-studio) como v0.1.0-alpha: código [AGPL-3.0](../LICENSE) y [arte con todos los derechos reservados](../ARTE.md). Autores en [CREDITOS.md](../CREDITOS.md). El Git de la carpeta de trabajo no está conectado a ese repositorio: su historial tiene otros identificadores. No hagas commit ni subas desde allí sin acordarlo.
 
 **30/12/2026 · Octava entrega: modo Vivo, Capas 2D y Luz de luna animable.** Iris eligió integrar solo el motor de movimiento de [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio). Cambios: `estudio/vivo.js`, `estudio/vivo-armado.mjs`, `estudio/vivo/`, sección en Directo, herramienta `actuar`, `/api/actuar`, tipos de archivo del servidor. También se corrigió que Luma perdiera la cabeza al desmarcar «Mostrar el PNG base».
 

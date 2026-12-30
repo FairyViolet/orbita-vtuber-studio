@@ -1,6 +1,6 @@
 Estilo «vestidor gótico» de Mi Mundo Nix (https://ultravioletfairy.neocities.org), web de Iris.
 encaje.webp, lazo.webp y los cuatro iconos del menú (dentro de index.html): gráficos de esa web, copiados el 30/12/2026.
-Encaje y lazo figuran allí como dibujos propios. Los iconos no tienen nota de origen: confirmarla antes de publicar Órbita.
+Encaje y lazo figuran allí como dibujos propios. Los iconos se dibujaron para esa web y se añadieron a ella el 28/11/2026. Todos © FairyViolet, derechos reservados (ver ARTE.md).
 icono-*.png, orbita.ico: recorte de personajes/luma/png/reposo.png.
 
 Tipografías con licencia SIL Open Font License 1.1 (https://openfontlicense.org), sin modificar salvo el recorte de caracteres:

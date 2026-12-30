@@ -1,6 +1,8 @@
 # Créditos y licencias de Órbita
 
-Órbita VTuber Studio es un proyecto de **Iris** ([FairyViolet](https://github.com/FairyViolet)): idea, dirección, personajes y estilo visual. El código se escribió con ayuda de Claude (Anthropic) y Codex (OpenAI).
+Órbita VTuber Studio es un proyecto de [FairyViolet](https://github.com/FairyViolet): idea, dirección, personajes y estilo visual. El código se escribió con ayuda de Claude (Anthropic) y Codex (OpenAI).
+
+**Licencias:** el código es [AGPL-3.0](LICENSE). El arte de los personajes de FairyViolet tiene [todos los derechos reservados](ARTE.md).
 
 Comprobado el 30/12/2026 en los archivos de licencia de cada proyecto.
 
@@ -10,15 +12,16 @@ Comprobado el 30/12/2026 en los archivos de licencia de cada proyecto.
 |---|---|---|---|
 | [banana-live2d-player](https://github.com/banana-live2d/banana-live2d-player) 0.18.0, motor del modo Vivo | Misakago y colaboradores de LangCore | [AGPL-3.0](estudio/vivo/AGPL-3.0.txt) | `estudio/vivo/`, `estudio/langcore/` |
 | [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio), revisión `4016a01`, adaptado para cargar los personajes de Órbita | Misakago y colaboradores | [AGPL-3.0](estudio/langcore-app/LICENSE.txt) | `estudio/langcore-app/` |
-| holo-card-3d, dentro de LangCore | Colaboradores de holo-card-3d | MIT | `estudio/langcore-app/` |
+| holo-card-3d, dentro de LangCore | Colaboradores de holo-card-3d | [MIT](licencias/MIT-holo-card-3d.txt) | `estudio/langcore-app/` |
 | Ember, Volt, Mint, Silver, Stella, Kuro, Bob y Twin, personajes de [iki](https://github.com/zeikar/iki), revisión `48c11c7`. Ember es también el cuerpo de Iris · Luna anime | Zeikar | [MIT](licencias/MIT-iki.txt) | `personajes/ember/` y las otras siete carpetas, `personajes/luna-anime/` |
-| [React](https://github.com/facebook/react) 19.3.1 | Meta y colaboradores | MIT | `estudio/langcore-app/` |
-| [Lucide](https://github.com/lucide-icons/lucide) 0.577.0, iconos | Eric Fennis y colaboradores | ISC | `estudio/langcore-app/` |
-| [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 | Vanilagy | MPL-2.0 | `estudio/langcore-app/` |
+| [React](https://github.com/facebook/react) 19.3.1 | Meta y colaboradores | [MIT](licencias/MIT-react.txt) | `estudio/langcore-app/` |
+| [Lucide](https://github.com/lucide-icons/lucide) 0.577.0, iconos | Colaboradores de Lucide; partes de Feather, de Cole Bemis | [ISC y MIT](licencias/ISC-lucide.txt) | `estudio/langcore-app/` |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 4.3.5 | Tailwind Labs | [MIT](licencias/MIT-tailwindcss.txt) | `estudio/langcore-app/` |
+| [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 | Vanilagy | [MPL-2.0](licencias/MPL-2.0-mediabunny.txt), sin modificar | `estudio/langcore-app/` |
 | [MediaPipe](https://github.com/google-ai-edge/mediapipe) tasks-vision 0.10.35 y modelo de caras | Google | [Apache-2.0](licencias/Apache-2.0.txt) | `estudio/vivo/mediapipe/`, `estudio/langcore-app/mediapipe/` |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 | Kazuhiko Arase | [MIT](licencias/MIT-qrcode-generator.txt) | `estudio/nix/qrcode.js` |
 
-La ventana de LangCore se reconstruye con [compilar-langcore.mjs](herramientas/compilar-langcore.mjs), que contiene los cambios hechos para Órbita, y el código original de la revisión indicada.
+La ventana de LangCore se reconstruye con [compilar-langcore.mjs](herramientas/compilar-langcore.mjs), que contiene los cambios hechos para Órbita, y el código original de la revisión indicada. Las versiones exactas de sus dependencias están en [langcore-app-dependencias](herramientas/langcore-app-dependencias/package-lock.json). Para repetirlo: clona LangCore en `renders/langcore-src`, cambia a la revisión `4016a01d9fa67bad5205a3f3e9937d7177afc4e7`, copia los dos archivos de dependencias a `renders/`, ejecuta allí `npm ci` y después `node herramientas/compilar-langcore.mjs` desde la raíz. La adaptación es del 30/12/2026. El motor del modo Vivo no se modificó y sus pasos están en [estudio/vivo/LICENCIAS.md](estudio/vivo/LICENCIAS.md).
 
 ### Tipografías, todas con licencia SIL Open Font License 1.1
 
@@ -38,13 +41,7 @@ La ventana de LangCore se reconstruye con [compilar-langcore.mjs](herramientas/c
 
 ## Arte de los personajes
 
-Luma, Iris · Mariposa, Iris · Luz de luna e Iris · Luna anime pertenecen al proyecto de Iris. [Luna anime](personajes/luna-anime/README.md) usa la cara de Luma y el cuerpo de Ember, de Zeikar (MIT), recoloreados; el resto se dibujó con código. Sus ilustraciones y el fondo Radio lunar se generaron con ImageGen; la procedencia y las instrucciones usadas están en la ficha de cada personaje: [Luma](personajes/luma/README.md), [Mariposa](personajes/iris/README.md) y [Luz de luna](personajes/iris-luna/README.md). Las prendas vectoriales de Luma las dibujó Claude.
+Luma, Iris · Mariposa, Iris · Luz de luna e Iris · Luna anime son de FairyViolet, con [todos los derechos reservados](ARTE.md). [Luna anime](personajes/luna-anime/README.md) usa la cara de Luma y el cuerpo de Ember, de Zeikar (MIT), recoloreados; el resto se dibujó con código. Sus ilustraciones y el fondo Radio lunar se generaron con ImageGen; la procedencia y las instrucciones usadas están en la ficha de cada personaje: [Luma](personajes/luma/README.md), [Mariposa](personajes/iris/README.md) y [Luz de luna](personajes/iris-luna/README.md). Las prendas vectoriales de Luma las dibujó Claude.
 
 No se incluye ningún personaje de LangCore ni de lily-live2d.
 
-## Antes de hacer público este repositorio
-
-- El motor AGPL-3.0 obliga a ofrecer el código de Órbita con esa misma licencia. Todavía no se ha añadido una licencia general, porque el repositorio es privado.
-- El arte puede llevar condiciones distintas a las del código: Iris debe elegirlas.
-- Falta confirmar el origen de los cuatro iconos del menú que vienen de Mi Mundo Nix ([nota](estudio/nix/LICENCIAS.txt)).
-- Completar los textos de licencia de React, Lucide, Mediabunny y holo-card-3d junto a `estudio/langcore-app/`.

@@ -40,7 +40,7 @@ Los recuentos y enlaces de origen están en la [consulta inicial](sistema.md#inv
 - **Edge o Chrome sin ventana:** fotografía al personaje para la IA y exporta los PNG.
 - **Claude Code y Codex:** opcionales. La pestaña IA usa la sesión y el plan del usuario.
 - **MCP `orbita`:** servidor propio del repositorio, no una skill externa. **Playwright del navegador integrado:** pruebas puntuales de interfaz y audio simulado. No se instaló un entorno de pruebas en el repositorio.
-- **Git:** historial local. **GitHub CLI:** se consultó el estado de autenticación; no se publicó el proyecto.
+- **Git:** historial local. **GitHub CLI:** se consultó el estado de autenticación. La alpha se publicó el 30/12/2026.
 
 ## Cómo registrar una evaluación nueva
 
