@@ -88,7 +88,7 @@ Si abres el HTML directamente puedes probarte la ropa, pero los cambios no se gu
 
 ## Manejar al personaje con el mando
 
-1. En **Mando**, pulsa **Conectar móvil** y escanea el código con el móvil, conectado al mismo wifi. Si Windows pregunta por Node.js, permite solo **redes privadas**. Tu wifi de casa debe figurar como «Red privada» en Configuración > Red e Internet > Wi-Fi > propiedades; si figura como pública, el móvil no llegará.
+1. En **Mando**, pulsa **Conectar móvil** y escanea el código con el móvil, conectado al mismo wifi. Si Windows pregunta por Node.js, permítelo en el tipo de red que tenga tu wifi de casa, pública o privada. Si está bloqueado en ese tipo, el móvil no llegará. No conectes el móvil desde un wifi compartido, como el de un café.
 2. Desde el móvil cambias expresiones, mantienes pulsado para hablar, activas el parpadeo y cambias la ropa. Si se corta la conexión, la boca se cierra sola en segundo y medio.
 3. **Desconectar móvil** anula el código. Cada conexión estrena uno nuevo. Quien lo tenga puede manejar al personaje mientras esté activo: úsalo en tu wifi de casa, no en uno público. La conexión no va cifrada.
 4. También puedes abrir el mando en otra ventana de este PC. Desde el mando no se puede encender el micrófono, borrar prendas ni usar la IA.

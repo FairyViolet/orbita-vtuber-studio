@@ -54,7 +54,7 @@ ui('movil').onclick=async()=>{
     ui('movil-listo').hidden=!url;
     ui('movil').textContent=url?'Desconectar móvil':'Conectar móvil';
     ui('aviso-mando').textContent=url
-      ? 'Escanea el código con el móvil en el mismo wifi. Si Windows pregunta, permite solo redes privadas; tu wifi de casa debe figurar como red privada en Windows. Quien tenga este código puede manejar al personaje hasta que desconectes; úsalo solo en el wifi de tu casa.'
+      ? 'Escanea el código con el móvil en el mismo wifi. Si Windows pregunta por Node.js, permítelo en el tipo de red de tu wifi de casa, pública o privada. No lo uses en un wifi compartido. Quien tenga este código puede manejar al personaje hasta que desconectes; úsalo solo en el wifi de tu casa.'
       : 'Móvil desconectado. El código anterior ya no sirve.';
   }catch(e){ui('aviso-mando').textContent=e instanceof TypeError?'La app no responde. Vuelve a abrirla.':e.message}
   ui('movil').disabled=false;
