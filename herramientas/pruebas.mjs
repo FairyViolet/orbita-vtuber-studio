@@ -157,3 +157,74 @@ test('Iris conserva 4 poses, piezas identificables y ropa independiente',async()
   for(const b of poses) assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20),b[25]],[1254,1254,6]);
   for(const [i,b] of poses.entries()) assert.ok(poses.slice(0,i).every(a=>!a.equals(b)));
 });
+
+test('el relieve se guarda por personaje, conserva el anterior y llega a OBS',async()=>{
+  const {guardarRelieve}=await import('./relieve.mjs');
+  const alturas=Buffer.from(new Float32Array(193*193).fill(.25).buffer).toString('base64');
+  const datos={personaje:'luma',estilo:'luna',prof:85,luz:-36,potencia:100,borde:65,suavidad:65,alturas};
+  guardarRelieve(datos);guardarRelieve({...datos,prof:40});
+  assert.match(fs.readFileSync(path.join(TMP,'personajes/luma/relieve.js'),'utf8'),/"prof":40/);
+  assert.equal(fs.readdirSync(path.join(TMP,'personajes/luma/historial')).filter(n=>n.startsWith('relieve-')).length,1);
+  for(const mal of [{personaje:'../x'},{prof:900},{estilo:'otro'},{alturas:'AAAA'}]) assert.throws(()=>guardarRelieve({...datos,...mal}));
+});
+test('puente OBS: contraseña, fuente nueva, fuente existente y escenas',async()=>{
+  const {createHash}=await import('node:crypto');
+  const {obs,respuesta}=await import('./obs.mjs');
+  const recibido=[], auth={salt:'sal',challenge:'reto'};let entradas=[], escena='Juego';
+  const s=http.createServer();
+  s.on('upgrade',(req,c)=>{
+    const enviar=o=>{const b=Buffer.from(JSON.stringify(o)), h=b.length<126?Buffer.from([129,b.length]):Buffer.from([129,126,b.length>>8,b.length&255]);c.write(Buffer.concat([h,b]))};
+    c.on('error',()=>{});
+    c.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+createHash('sha1').update(req.headers['sec-websocket-key']+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')+'\r\n\r\n');
+    enviar({op:0,d:{obsStudioVersion:'32.0.0',authentication:auth}});
+    let resto=Buffer.alloc(0);
+    c.on('data',d=>{
+      resto=Buffer.concat([resto,d]);
+      for(;;){
+        if(resto.length<2) return;
+        let n=resto[1]&127,i=2;if(n===126){if(resto.length<4) return;n=resto.readUInt16BE(2);i=4}
+        if(resto.length<i+4+n) return;
+        const tipo=resto[0]&15, clave=resto.subarray(i,i+4), t=Buffer.from(resto.subarray(i+4,i+4+n)).map((b,k)=>b^clave[k%4]);
+        resto=resto.subarray(i+4+n);
+        if(tipo===8) return c.end();
+        const m=JSON.parse(t);
+        if(m.op===1){
+          if(m.d.authentication===respuesta('buena',auth)) enviar({op:2,d:{}});
+          else{c.write(Buffer.from([136,2,4009>>8,4009&255]));c.end()}
+          continue;
+        }
+        const {requestType:r,requestId,requestData:q}=m.d;recibido.push([r,q]);
+        if(r==='CreateInput') entradas.push({inputName:q.inputName,inputKind:q.inputKind});
+        if(r==='SetCurrentProgramScene') escena=q.sceneName;
+        const falta=r==='GetSceneItemId' && q.sceneName!=='Juego';
+        enviar({op:7,d:{requestId,requestStatus:{result:!falta,code:falta?600:100},responseData:{GetSceneList:{currentProgramSceneName:escena,scenes:[{sceneName:'Charla'},{sceneName:'Juego'}]},GetInputList:{inputs:entradas},GetVideoSettings:{baseWidth:1920,baseHeight:1080}}[r]}});
+      }
+    });
+  });
+  await new Promise(ok=>s.listen(0,'127.0.0.1',ok));
+  const puerto=s.address().port, url='http://127.0.0.1:4321/estudio/salida.html', tipos=()=>recibido.splice(0).map(r=>r[0]);
+  await assert.rejects(obs({op:'instalar'},url),/Conecta primero/);
+  await assert.rejects(obs({op:'conectar',puerto},url),/pide contraseña/);
+  await assert.rejects(obs({op:'conectar',puerto,clave:'mala'},url),/no es correcta/);
+  assert.deepEqual((await obs({op:'conectar',puerto,clave:'buena'},url)).escenas,['Juego','Charla']);
+  tipos();
+  assert.ok((await obs({op:'instalar'},url)).fuente);
+  const alta=recibido.find(r=>r[0]==='CreateInput')[1];
+  assert.deepEqual([alta.sceneName,alta.inputKind,alta.inputSettings.url,alta.inputSettings.width],['Juego','browser_source',url,1920]);
+  tipos();await obs({op:'instalar'},url);
+  let t=tipos();assert.ok(t.includes('SetInputSettings') && !t.includes('CreateInput') && !t.includes('CreateSceneItem'));
+  assert.equal((await obs({op:'escena',escena:'Charla'},url)).escena,'Charla');
+  tipos();await obs({op:'instalar'},url);assert.ok(tipos().includes('CreateSceneItem'));
+  entradas=[{inputName:'Órbita',inputKind:'image_source'}];
+  await assert.rejects(obs({op:'instalar'},url),/otra fuente/);
+  assert.equal((await obs({op:'desconectar'},url)).conectado,false);
+  s.closeAllConnections();s.close();
+});
+test('iPhone: lee gestos, descarta basura y solo acepta direcciones de casa',async()=>{
+  const {leerCuadro,cara}=await import('./seguimiento.mjs');
+  const c=leerCuadro('mouthSmile_R&0|eyeBlink_L&80|eyeBlink_R&60|jawOpen&33|=head#-21.48,-6.03,-6.6,-0.03,-0.1,-0.6|rightEye#6,2,0|leftEye#6,-1,0|');
+  assert.deepEqual(c,{x:-21.48,y:-6.03,z:-6.6,boca:33,ojos:70});
+  assert.equal(leerCuadro('jawOpen-12|=head#1,2,3,0,0,0|').boca,12);
+  for(const mal of ['','hola','jawOpen&5|=head#a,b,c|','=head#1,2,3|']) assert.equal(leerCuadro(mal),null);
+  for(const ip of ['8.8.8.8','casa','']) await assert.rejects(cara({op:'activar',ip}),/dirección del iPhone/);
+});

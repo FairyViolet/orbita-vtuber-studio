@@ -127,3 +127,10 @@ dialog{background:#170916;color:inherit;border:2px solid var(--marco);border-rad
 #panel-capas small{overflow-wrap:anywhere}
 @media(max-width:475px){nav button{min-width:0;flex:1;font-size:14px;padding-inline:1px}nav svg{width:36px;height:36px}.win__body{padding-inline:14px}}
 @media(max-width:900px){main:has(#panel-capas:not([hidden]))>.win:first-child{position:sticky;top:0;z-index:3;height:35vh;min-height:180px}main:has(#panel-capas:not([hidden])) #escena{height:auto;flex:1}}
+
+/* Vista en directo y OBS */
+.fondos .vistas button{padding:5px 14px}.fondos .vistas button::before{content:none}
+#vista-centrar,#cara-centrar,#obs-salir,#obs-copiar,#obs-instalar{width:100%;margin-top:8px}
+#volumen{cursor:grab;touch-action:none}#volumen:active{cursor:grabbing}
+#panel-obs .direccion{user-select:all}
+@media(max-width:900px){nav{gap:0}}

@@ -12,7 +12,7 @@ export function servirArchivo(req, res) {
   let ruta; try { ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { ruta = ''; }
   const f = path.join(RAIZ, path.normalize(ruta)), partes = path.relative(RAIZ, f).split(path.sep), tipo = TIPOS[path.extname(f).toLowerCase()];
   const relieve = partes.length===2 && partes[0]==='relieve' && ['index.html','relieve.js','iris-estilizada.png'].includes(partes[1]);
-  const permitido = tipo && !partes.some(p => p.startsWith('.')) && (relieve || partes[0] === 'estudio' || (partes[0] === 'personajes' && ['png', 'capas', 'ropa', 'vestuario.js'].includes(partes[2])));
+  const permitido = tipo && !partes.some(p => p.startsWith('.')) && (relieve || partes[0] === 'estudio' || (partes[0] === 'personajes' && ['png', 'capas', 'ropa', 'vestuario.js', 'relieve.js'].includes(partes[2])));
   fs.readFile(permitido ? f : '', (e, datos) => {
     if (e) { res.writeHead(404).end('No encontrado'); return; }
     res.writeHead(200, {'Content-Type': tipo, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(tipo.includes('svg') && {'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"})});

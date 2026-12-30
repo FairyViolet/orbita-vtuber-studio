@@ -50,7 +50,7 @@ const textura=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,textura);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 const buffers=[0,1,2,3].map(()=>gl.createBuffer());
-let modelo,fuente,turno=0,nombre='retrato';
+let modelo,fuente,turno=0,nombre='retrato',clave='';
 let modo='girar',estilo='estudio',disponible=false,trabajo=null;
 const antes=[],despues=[],historia=new Map();
 const campos=['prof','giro','inclinacion','zoom','luz','potencia','borde','suavidad'];
@@ -74,16 +74,10 @@ function malla(c,id){
   const mini=lienzo(lado,lado).getContext('2d');mini.drawImage(c,0,0,lado,lado);
   const pix=mini.getImageData(0,0,lado,lado).data;
   const pos=new Float32Array(n*3),normal=new Float32Array(n*3),uv=new Float32Array(n*2),caras=[];
-  const nariz=id==='iris'?[.044,.11]:['ilustracion','iris-luna'].includes(id)?[-.022,.13]:[0,.025];
-  const alpha=i=>pix[i*4+3];
+  const alpha=i=>pix[i*4+3], z=alturasBase(c,id);
   for(let j=0,k=0;j<lado;j++)for(let i=0;i<lado;i++,k++){
     const x=i*paso-1,y=1-j*paso;
-    const bulto=(cx,cy,w,h)=>Math.exp(-(((x-cx)/w)**2+((y-cy)/h)**2));
-    const alto=.37*bulto(0,.29,.56,.63)+.10*bulto(0,.69,.64,.32)
-      +.23*bulto(0,-.85,.92,.48)+.11*bulto(0,-.34,.25,.34)
-      +.058*bulto(...nariz,.075,.115)+.020*bulto(nariz[0],nariz[1]-.125,.11,.055);
-    const relieve=(pix[k*4]+pix[k*4+1]+pix[k*4+2])/765;
-    pos.set([x,y,alto+relieve*.006],3*k);uv.set([(x+1)/2,(1-y)/2],k*2);
+    pos.set([x,y,z[k]],3*k);uv.set([(x+1)/2,(1-y)/2],k*2);
     if(i&&j && Math.max(alpha(k),alpha(k-1),alpha(k-lado),alpha(k-lado-1))>6)
       caras.push(k-lado-1,k-1,k,k-lado-1,k,k-lado);
   }
@@ -105,7 +99,8 @@ function normales({pos,normal}){
 async function cargar(archivo,proyecto){
   const t=++turno,id=archivo?'archivo':$('fuente').value;
   $('resultado').hidden=true;
-  $('render').disabled=$('png').disabled=$('glb').disabled=$('proyecto').disabled=true;nota('Preparando el relieve…');
+  const activar=si=>{$('png').disabled=$('glb').disabled=$('proyecto').disabled=!si;$('render').disabled=!si||!disponible||!!trabajo;$('directo').disabled=!si||!Object.hasOwn(personajes,nombre)};
+  activar(false);nota('Preparando el relieve…');
   try{
     let dibujo;
     if(proyecto){
@@ -120,13 +115,16 @@ async function cargar(archivo,proyecto){
       if(r.fallos.length)throw Error('Faltan archivos: '+r.fallos.join(', '));
       dibujo=r.cuadros[$('pose').selectedIndex];
     }
+    const guardado=!archivo && id!=='ilustracion' ? await leerRelieve(id) : null;
     if(t!==turno)return;
     if(!dibujo)throw Error('No se pudo abrir el dibujo.');
     const c=lienzo(1254,1254), k=c.width/Math.max(dibujo.width,dibujo.height);
     c.getContext('2d').drawImage(dibujo,(1254-dibujo.width*k)/2,1254-dibujo.height*k,dibujo.width*k,dibujo.height*k);
     const m=malla(c,id);
-    if(modelo && nombre!=='retrato')historia.set(nombre,{pos:modelo.pos.slice(),antes:antes.slice(),despues:despues.slice()});
-    const previa=historia.get(id);
+    // Los archivos abiertos también conservan su escultura durante la sesión.
+    const nueva=archivo?'archivo:'+archivo.name+':'+archivo.size:id;
+    if(modelo)historia.set(clave,{pos:modelo.pos.slice(),antes:antes.slice(),despues:despues.slice()});
+    const previa=historia.get(nueva), z=!previa && guardado && alturasDe(guardado);
     antes.length=despues.length=0;
     if(proyecto){
       for(let i=0;i<lado*lado;i++)m.pos[3*i+2]=proyecto.z[i];
@@ -136,6 +134,11 @@ async function cargar(archivo,proyecto){
     }else if(previa){
       for(let i=2;i<m.pos.length;i+=3)m.pos[i]=previa.pos[i];
       antes.push(...previa.antes);despues.push(...previa.despues);normales(m);
+    }else if(z){
+      for(let i=0;i<z.length;i++)m.pos[3*i+2]=z[i];
+      normales(m);estilo=guardado.estilo;
+      for(const k of ['prof','luz','potencia','borde','suavidad'])$(k).value=guardado[k];
+      for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.estilo===estilo);
     }
     botonesHistorial();
     ['pos','normal','uv'].forEach((campo,i)=>{
@@ -145,14 +148,18 @@ async function cargar(archivo,proyecto){
     });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.ind,gl.STATIC_DRAW);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
-    nombre=archivo?'retrato':id;modelo=m;fuente=c;
+    nombre=archivo?'retrato':id;clave=nueva;modelo=m;fuente=c;
     $('pose').disabled=!!archivo || id==='ilustracion';
     $('cargar').textContent=archivo?'Usar personaje seleccionado':'Recargar diseño guardado';
     $('origen').textContent=nombre+' · '+(m.ind.length/3).toLocaleString('es')+' triángulos';
     dibujar();elegirModo(modo);
-    $('png').disabled=$('glb').disabled=$('proyecto').disabled=false;
-    $('render').disabled=!disponible||!!trabajo;
-  }catch(e){if(t===turno)nota(e.message)}
+    activar(true);
+  }catch(e){
+    if(t!==turno)return;
+    // El retrato anterior sigue abierto: se puede guardar y continuar.
+    if(modelo)activar(true);
+    nota(e.name==='InvalidStateError'||e.name==='EncodingError'?'No se pudo abrir el dibujo. El retrato anterior sigue aquí.':e.message);
+  }
 }
 // glTF 2.0 binario. Posiciones, normales, UV, índices y textura PNG en un solo archivo.
 async function exportar(){
@@ -196,6 +203,16 @@ function serializar(){
   return {...datos,version:1,estilo,png:fuente.toDataURL().split(',')[1],alturas:btoa(bytes)};
 }
 $('proyecto').onclick=()=>bajar(new Blob([JSON.stringify(serializar())],{type:'application/octet-stream'}),'orbita');
+$('directo').onclick=async()=>{
+  const {png,...datos}=serializar();
+  $('directo').disabled=true;
+  try{
+    const r=await fetch('/api/relieve',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:JSON.stringify({...datos,personaje:nombre})});
+    if(!r.ok)throw Error((await r.json()).error);
+    nota('Guardado. Elige 3D en el estudio para verlo en directo y en OBS.');
+  }catch(e){nota(e instanceof TypeError?'La app no responde. Vuelve a abrirla.':e.message)}
+  $('directo').disabled=false;
+};
 $('archivo').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
@@ -303,10 +320,21 @@ visor.onlostpointercapture=()=>{trazo=null;$('pincel').hidden=true};
 visor.onpointerleave=()=>$('pincel').hidden=true;
 
 const estado=t=>$('estadoGPU').textContent=t;
+async function contarRenders(ruta='/api/renders',op){
+  const r=await fetch(ruta,op);if(!r.ok)throw Error((await r.json()).error);
+  const d=await r.json();
+  $('renders-info').textContent=d.total?'Renders guardados: '+d.total+' · '+d.mb+' MB':'';
+  $('limpiar').hidden=!d.sobran;$('limpiar').textContent='Borrar los '+d.sobran+' más antiguos ('+d.mbSobran+' MB)';
+}
+$('limpiar').onclick=async()=>{
+  if(!confirm('Se borrarán para siempre los renders antiguos. Se conservan los tres últimos. ¿Continuar?'))return;
+  try{await contarRenders('/api/renders/limpiar',{method:'POST',headers:{'Content-Type':'application/json','X-Orbita':'1'},body:'{}'})}catch(e){estado(e.message)}
+};
 async function detectar(){
   try{
     if(location.protocol==='file:')throw Error();
     const info=await (await fetch('/api/render')).json();
+    $('directo').hidden=false;contarRenders().catch(()=>{});
     disponible=!!info.blender;
     estado(disponible?'Blender Cycles · OptiX / CUDA':'No se encontró Blender en este equipo.');
   }catch{estado('Para usar Cycles abre Abrir editor.cmd y entra en Capas → Relieve 3D.')}
@@ -349,7 +377,7 @@ $('render').onclick=async()=>{
       }
     }
   }catch(e){estado(e.name==='AbortError'?'Render cancelado.':e.message)}
-  finally{clearInterval(reloj);trabajo=null;$('render').hidden=false;$('cancelar').hidden=true}
+  finally{clearInterval(reloj);trabajo=null;contarRenders().catch(()=>{});$('render').hidden=false;$('cancelar').hidden=true}
 };
 detectar();
 dibujar();

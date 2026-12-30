@@ -63,6 +63,7 @@ button{font-size:14px;padding:8px 11px}
 <button id="cargar">Recargar diseño guardado</button></div>
 <details id="importar"><summary>Abrir PNG o proyecto guardado</summary><label>PNG o archivo .orbita<input type="file" id="archivo" accept=".png,.orbita"></label></details>
 <button id="proyecto" style="width:100%;margin-top:8px" disabled>Guardar proyecto .orbita</button>
+<button id="directo" class="principal" style="width:100%;margin-top:8px" disabled hidden>Usar este relieve en directo</button>
 <h2>Cámara y volumen</h2>
 <label>Relieve <output id="prof-v"></output><input id="prof" type="range" min="0" max="150" value="85"></label>
 <div class="pareja"><label>Giro <output id="giro-v"></output><input id="giro" type="range" min="-30" max="30" value="-12"></label>
@@ -86,7 +87,8 @@ button{font-size:14px;padding:8px 11px}
 <label>Muestras<select id="muestras"><option>8</option><option selected>32</option><option>64</option><option>128</option></select></label></div>
 <button id="render" class="principal" disabled>Renderizar con GPU</button>
 <button id="cancelar" hidden>Cancelar render</button></div>
+<small id="renders-info"></small><button id="limpiar" style="width:100%;margin-top:6px" hidden></button>
 <div class="pareja" id="archivos" hidden><a id="imagen" download>Descargar PNG</a><a id="escena3d" download>Escena Blender</a></div>
 </div></aside></main>
-<script src="../estudio/catalogo.js"></script><script src="../estudio/compositor.js"></script>
+<script src="../estudio/catalogo.js"></script><script src="../estudio/compositor.js"></script><script src="../estudio/volumen.js"></script>
 <script src="relieve.js"></script></html>

@@ -8,7 +8,10 @@ import {exportar, navegador} from './captura.mjs';
 import {servirArchivo, esLocal, cuerpo, json} from './archivos.mjs';
 import {eventos, hayEstudio, contarPose, ordenar, movil} from './mando.mjs';
 import {pedir, parar, disponibles} from './ia.mjs';
-import {blender, renderizar, resultado, pararRender} from './render.mjs';
+import {blender, renderizar, resultado, pararRender, resumenRenders, limpiarRenders} from './render.mjs';
+import {guardarRelieve} from './relieve.mjs';
+import {obs, estadoObs} from './obs.mjs';
+import {cara, estadoCara} from './seguimiento.mjs';
 
 const abrir = process.argv.includes('--abrir');
 let puerto = Number(process.env.ORBITA_PUERTO ?? 4321);
@@ -38,6 +41,9 @@ const servidor = http.createServer(async (req, res) => {
     if (ruta === '/') return res.writeHead(302, {Location: '/estudio/index.html'}).end();
     if (ruta === '/api/estado') return json(res, 200, {orbita: true, ia: disponibles()});
     if (ruta === '/api/render') return json(res, 200, {blender:!!blender()});
+    if (ruta === '/api/renders') return json(res, 200, resumenRenders());
+    if (ruta === '/api/cara') return json(res, 200, estadoCara());
+    if (ruta === '/api/obs') return json(res, 200, await estadoObs().catch(() => ({conectado: false})));
     if (ruta.startsWith('/api/render/')) return resultado(ruta,res);
     if (ruta === '/api/eventos') return eventos(req, res, searchParams.has('estudio'));
     return servirArchivo(req, res);
@@ -46,6 +52,10 @@ const servidor = http.createServer(async (req, res) => {
   try {
     const dato = JSON.parse((await cuerpo(req, 36e6)).toString('utf8') || '{}');
     if (ruta === '/api/render') return renderizar(dato,res);
+    if (ruta === '/api/renders/limpiar') return json(res, 200, limpiarRenders());
+    if (ruta === '/api/cara') return json(res, 200, await cara(dato));
+    if (ruta === '/api/relieve') return json(res, 200, guardarRelieve(dato));
+    if (ruta === '/api/obs') return json(res, 200, await obs(dato, `http://127.0.0.1:${puerto}/estudio/salida.html`));
     if (ruta === '/api/cambio') return json(res, 200, aplicar(dato.personaje, dato.op, dato.datos));
     if (ruta === '/api/pose') return json(res, 200, contarPose(dato));
     if (ruta === '/api/mando') return json(res, 200, ordenar(dato));

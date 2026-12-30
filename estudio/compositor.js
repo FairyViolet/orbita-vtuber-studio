@@ -4,12 +4,33 @@ const zonasDetras = ['detras'], zonasMedio = ['torso','cuello'], zonasFrente = [
 globalThis.vestuarios ??= {};
 const imagenesListas = new Map();
 const posesCapa={siempre:[0,1,2,3],abiertos:[0,1],cerrados:[2,3],silencio:[0,2],hablando:[1,3],reposo:[0],habla:[1],parpadeo:[2],ambos:[3]};
+// Safari no admite filtros en el lienzo. Allí se calcula el mismo color píxel a píxel.
+const sinFiltro=()=>!('filter' in CanvasRenderingContext2D.prototype);
+function matrices(o){
+  const a=(o.tono??0)*Math.PI/180, c=Math.cos(a), s=Math.sin(a), k=o.saturacion??1, b=o.brillo??1;
+  const giro=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928, .213-c*.213+s*.143,.715+c*.285+s*.14,.072-c*.072-s*.283, .213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072];
+  const sat=[.213+.787*k,.715-.715*k,.072-.072*k, .213-.213*k,.715+.285*k,.072-.072*k, .213-.213*k,.715-.715*k,.072+.928*k];
+  return [giro,sat,[b,0,0,0,b,0,0,0,b]];
+}
+function pintarTenido(x,o,img,dx,dy,w,h){
+  const f=filtro(o);
+  if(f==='none' || !sinFiltro()){x.filter=f;x.drawImage(img,dx,dy,w,h);x.filter='none';return}
+  const c=lienzo(Math.max(1,Math.round(w)),Math.max(1,Math.round(h))), y=c.getContext('2d');
+  y.drawImage(img,0,0,c.width,c.height);
+  const d=y.getImageData(0,0,c.width,c.height), p=d.data, tope=v=>v<0?0:v>255?255:v, m=matrices(o);
+  for(let i=0;i<p.length;i+=4) if(p[i+3]){
+    let r=p[i], g=p[i+1], b=p[i+2];
+    for(const q of m){const R=tope(q[0]*r+q[1]*g+q[2]*b), G=tope(q[3]*r+q[4]*g+q[5]*b), B=tope(q[6]*r+q[7]*g+q[8]*b);r=R;g=G;b=B}
+    p[i]=r;p[i+1]=g;p[i+2]=b;
+  }
+  y.putImageData(d,0,0); x.drawImage(c,dx,dy,w,h);
+}
 function dibujarPieza(x,p,img){
   x.save();
   x.translate(p.x,p.y); x.rotate((p.giro??0)*Math.PI/180);
-  x.globalAlpha=p.opacidad??1; x.filter=filtro(p);
+  x.globalAlpha=p.opacidad??1;
   const alto=p.ancho*img.naturalHeight/img.naturalWidth;
-  x.drawImage(img,-p.ancho/2,-alto/2,p.ancho,alto);
+  pintarTenido(x,p,img,-p.ancho/2,-alto/2,p.ancho,alto);
   x.restore();
 }
 function conjuntoIgual(v,c){
@@ -89,7 +110,7 @@ async function componer(id,vest){
     y.drawImage(base,0,0);
     for(const t of tintes) if(t.estados.includes(n)){
       const capa=lienzo(W,H), z=capa.getContext('2d');
-      z.filter=filtro(t.ajuste); z.drawImage(base,0,0); z.filter='none';
+      pintarTenido(z,t.ajuste,base,0,0,W,H);
       z.globalCompositeOperation='destination-in'; z.drawImage(t.img,0,0,W,H);
       y.drawImage(capa,0,0);
     }

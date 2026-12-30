@@ -1,7 +1,7 @@
 // Panel de ropa, edición sobre el personaje y peticiones a la IA. Guardar exige el servidor local; probarse ropa, no.
 const zonas={cabeza:'Cabeza',cara:'Cara',cuello:'Cuello',torso:'Torso',detras:'Detrás'};
 const ajustables={giro:['Giro',-180,180,1,0,'°'],opacidad:['Opacidad',0,1,.01,1,''],tono:['Color',-180,180,1,0,'°'],saturacion:['Intensidad',0,3,.01,1,''],brillo:['Brillo',0,2,.01,1,'']};
-const pasos={ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio'};
+const pasos={agregar_capa:'Añade una capa',ajustar_capa:'Ajusta una capa',sustituir_capa:'Cambia el dibujo de una capa',ajustar_grupo:'Ajusta un grupo de capas',ver_vestuario:'Revisa el vestuario',ver_personaje:'Mira el resultado',leer_prenda:'Lee una prenda',agregar_prenda:'Crea una prenda',redibujar_prenda:'Redibuja una prenda',ajustar_prenda:'Ajusta una prenda',vestir:'Cambia la ropa',cambiar_aspecto:'Cambia el color',guardar_conjunto:'Guarda el conjunto',usar_conjunto:'Usa un conjunto',exportar_conjunto:'Exporta los PNG',deshacer:'Deshace un cambio'};
 let servidor=null, elegida=null, charla=[], seleccionCapa=null;
 const avisar=t=>{
   ui('aviso-ropa').textContent=t;
@@ -82,7 +82,7 @@ function dibujarPanel(){
     if(lista.length) filas.push(crear('div',{className:'zona',textContent:titulo}));
     for(const [id,p] of lista){
       const puesta=vest.puesto.includes(id);
-      const b=crear('button',{textContent:(puesta?'✓ ':'')+p.nombre,onclick:()=>{if(!puesta) elegida=id;cambiar(puesta?'quitar':'poner',{prenda:id})}});
+      const b=crear('button',{textContent:(puesta?'✓ ':'')+p.nombre,onclick:()=>{if(!puesta && directo.modo!=='3d') elegida=id;cambiar(puesta?'quitar':'poner',{prenda:id})}});
       b.dataset.clave='p-'+id; b.setAttribute('aria-pressed',puesta);
       const fila=crear('div',{className:'prenda'},b);
       if(servidor && puesta){

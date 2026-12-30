@@ -13,6 +13,30 @@ export function blender(){
   const versiones=fs.existsSync(dir)?fs.readdirSync(dir).filter(n=>/^Blender \d+\.\d+$/.test(n)).sort((a,b)=>b.localeCompare(a,'en',{numeric:true})):[];
   return [process.env.ORBITA_BLENDER,...versiones.map(v=>path.join(dir,v,'blender.exe')),'/usr/bin/blender','/Applications/Blender.app/Contents/MacOS/Blender'].find(f=>f && fs.existsSync(f));
 }
+export function validarAlturas(base64){
+  const alturas=Buffer.from(String(base64),'base64');
+  if(alturas.length!==193*193*4) throw Error('Tamaño de malla incorrecto.');
+  for(let i=0;i<alturas.length;i+=4){
+    const z=alturas.readFloatLE(i);
+    if(!Number.isFinite(z)||z<0||z>1) throw Error('Altura fuera de rango.');
+  }
+  return alturas;
+}
+// Carpetas de trabajos terminados, de la más nueva a la más vieja. Lo demás que haya en renders/ no se toca.
+const GUARDAR=3;
+function trabajos(){
+  if(!fs.existsSync(raiz))return [];
+  return fs.readdirSync(raiz,{withFileTypes:true}).filter(d=>d.isDirectory()&&/^\d{13}-[a-zA-Z0-9_-]{6}$/.test(d.name)).map(d=>d.name).sort().reverse();
+}
+export function resumenRenders(){
+  const lista=trabajos(),mb=n=>Math.round(n.flatMap(d=>fs.readdirSync(path.join(raiz,d)).map(f=>fs.statSync(path.join(raiz,d,f)).size)).reduce((s,x)=>s+x,0)/1e6);
+  return {total:lista.length,mb:mb(lista),sobran:Math.max(0,lista.length-GUARDAR),mbSobran:mb(lista.slice(GUARDAR))};
+}
+export function limpiarRenders(){
+  if(activo)throw Error('Espera a que termine el render.');
+  for(const d of trabajos().slice(GUARDAR))fs.rmSync(path.join(raiz,d),{recursive:true,force:true});
+  return resumenRenders();
+}
 export function validar(d){
   const ajustes={};
   for(const [k,[min,max]] of Object.entries({giro:[-30,30],inclinacion:[-18,18],zoom:[60,155],luz:[-90,90],potencia:[0,180],borde:[0,200],prof:[0,150],suavidad:[10,100]})){
@@ -21,12 +45,7 @@ export function validar(d){
   }
   if(![768,1254,2048,4096].includes(d.lado)||![8,32,64,128].includes(d.muestras)) throw Error('Resolución o muestras no válidas.');
   if(!['estudio','luna','atardecer'].includes(d.estilo)) throw Error('Estilo no válido.');
-  const alturas=Buffer.from(String(d.alturas),'base64');
-  if(alturas.length!==193*193*4) throw Error('Tamaño de malla incorrecto.');
-  for(let i=0;i<alturas.length;i+=4){
-    const z=alturas.readFloatLE(i);
-    if(!Number.isFinite(z)||z<0||z>1) throw Error('Altura fuera de rango.');
-  }
+  const alturas=validarAlturas(d.alturas);
   const png=Buffer.from(String(d.png),'base64');
   if(png.length<33||png.length>10000000||png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||png.readUInt32BE(16)!==1254||png.readUInt32BE(20)!==1254||png[25]!==6)throw Error('Textura PNG incorrecta.');
   return {ajustes:{...ajustes,lado:d.lado,muestras:d.muestras,estilo:d.estilo},alturas,png};

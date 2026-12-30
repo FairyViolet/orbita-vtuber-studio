@@ -42,7 +42,7 @@
   </symbol></svg>
 <div class="onda" aria-hidden="true"><i></i><i></i></div>
 <header><h1 class="marca">Órbita</h1>
-<nav role="tablist" aria-label="Secciones"><button role="tab" data-panel="directo"><svg aria-hidden="true"><use href="#i-camera"/></svg>directo</button><button role="tab" data-panel="ropa"><svg aria-hidden="true"><use href="#i-brush"/></svg>ropa</button><button role="tab" data-panel="capas"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round"><path d="M3 31 24 21 45 31 24 42Z"/><path d="M3 23 24 13 45 23 24 34Z"/><path d="M3 15 24 5 45 15 24 26Z"/></g></svg>capas</button><button role="tab" data-panel="ia"><svg aria-hidden="true"><use href="#i-grimoire"/></svg>ia</button><button role="tab" data-panel="mando"><svg aria-hidden="true"><use href="#i-network"/></svg>mando</button></nav>
+<nav role="tablist" aria-label="Secciones"><button role="tab" data-panel="directo"><svg aria-hidden="true"><use href="#i-camera"/></svg>directo</button><button role="tab" data-panel="ropa"><svg aria-hidden="true"><use href="#i-brush"/></svg>ropa</button><button role="tab" data-panel="capas"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round"><path d="M3 31 24 21 45 31 24 42Z"/><path d="M3 23 24 13 45 23 24 34Z"/><path d="M3 15 24 5 45 15 24 26Z"/></g></svg>capas</button><button role="tab" data-panel="ia"><svg aria-hidden="true"><use href="#i-grimoire"/></svg>ia</button><button role="tab" data-panel="mando"><svg aria-hidden="true"><use href="#i-network"/></svg>mando</button><button role="tab" data-panel="obs"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="url(#plata)" stroke-width="2.3" fill="url(#obsidiana)" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="38" height="25" rx="5"/><path d="M17 41H31M24 34V41"/><circle cx="24" cy="21.5" r="5.5" fill="#ffadd9" stroke="none"/></g></svg>obs</button></nav>
 <button id="salida">Abrir salida OBS</button></header>
 <main>
 <section class="win estudio"><div class="win__bar"><span id="titulo-escena"></span><span class="dato" id="estado"></span></div>
@@ -52,6 +52,7 @@
     <button data-fondo="radio" aria-pressed="true">Radio lunar</button>
     <button data-fondo="clasico" aria-pressed="false">Clásico</button>
   </div>
+  <div role="group" aria-label="Vista del personaje" class="vistas"><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
   <label><input type="checkbox" id="fondo-obs"> Incluir fondo en OBS</label>
 </div></section>
 <aside class="win"><div class="win__bar"><span id="titulo-panel"></span></div><div class="win__body">
@@ -60,6 +61,20 @@
 <div id="panel-directo" role="tabpanel">
 <h2>Expresiones</h2><div id="poses"></div>
 <label class="fila"><input type="checkbox" id="auto" checked> Parpadeo automático</label>
+<h2>Vista y movimiento</h2>
+<label>Movimiento <output id="vista-movimiento-v"></output><input id="vista-movimiento" type="range" min="0" max="100"></label>
+<label>Giro 3D <output id="vista-giro-v"></output><input id="vista-giro" type="range" min="-25" max="25"></label>
+<label>Inclinación 3D <output id="vista-inclinacion-v"></output><input id="vista-inclinacion" type="range" min="-15" max="15"></label>
+<button id="vista-centrar">Mirar al frente</button>
+<small id="aviso-vista" role="status"></small>
+<small>Elige 2D o 3D debajo del escenario. En 3D arrastra al personaje para girarlo. Su relieve se esculpe en Capas → Abrir relieve 3D.</small>
+<div class="con-servidor"><h2>Cara con iPhone</h2>
+<form id="cara"><label>Dirección del iPhone<input id="cara-ip" inputmode="decimal" placeholder="192.168.1.20" required></label>
+<button class="principal" id="cara-boton">Seguir mi cara</button></form>
+<button id="cara-centrar" hidden>Esta es mi postura de frente</button>
+<label class="fila"><input type="checkbox" id="cara-espejo"> Invertir izquierda y derecha</label>
+<small id="aviso-cara" role="status"></small>
+<small>Usa la app iFacialMocap y un iPhone con Face ID en el mismo wifi. Solo llegan los gestos, no la imagen.</small></div>
 <h2>Voz</h2>
 <button id="mic">Activar micrófono</button>
 <meter id="nivel" min="0" max="0.15" value="0"></meter>
@@ -121,6 +136,30 @@
 <small>Usa tu sesión y tu plan de Claude Code o Codex. Recibe tu mensaje, el vestuario y una imagen del personaje. No recibe audio.</small>
 </div>
 
+<div id="panel-obs" role="tabpanel" hidden>
+<p class="nota" id="obs-falta" hidden>Para conectar OBS, abre <b>Abrir editor.cmd</b> en la carpeta del proyecto. Sin la app puedes usar <b>Abrir salida OBS</b> con fondo verde.</p>
+<div class="con-servidor">
+<h2>Conectar con OBS</h2>
+<form id="obs-entrar">
+<small>En OBS abre <b>Herramientas → Ajustes del servidor WebSocket</b>, marca <b>Habilitar</b> y copia la contraseña de <b>Mostrar información de conexión</b>.</small>
+<label>Contraseña<input id="obs-clave" type="password" autocomplete="off"></label>
+<label>Puerto<input id="obs-puerto" type="number" min="1" max="65535" value="4455" required></label>
+<button class="principal">Conectar</button>
+<small>La contraseña no se guarda.</small>
+</form>
+<div id="obs-listo" hidden>
+<button class="principal" id="obs-instalar"></button>
+<h2>Escenas</h2><div id="obs-escenas" class="chips"></div>
+<small>Pulsar una escena la pone en directo en OBS.</small>
+<button id="obs-salir">Desconectar</button>
+</div>
+<small id="aviso-obs" role="status"></small>
+<h2>Añadirlo a mano</h2>
+<small>En OBS crea una fuente <b>Navegador</b> de 1920 × 1080 con esta dirección. El fondo ya es transparente. Abre Órbita antes que OBS o pulsa <b>Actualizar</b> en la fuente.</small>
+<p class="direccion" id="obs-direccion"></p>
+<button id="obs-copiar">Copiar dirección</button>
+</div></div>
+
 <div id="panel-mando" role="tabpanel" hidden>
 <p class="nota" id="mando-falta" hidden>El mando necesita la app completa. Abre <b>Abrir editor.cmd</b> en la carpeta del proyecto.</p>
 <div class="con-servidor">
@@ -134,4 +173,4 @@
 </div></div>
 </div></aside></main>
 <dialog id="dialogo"><form method="dialog"><label id="dialogo-texto" for="dialogo-valor"></label><input id="dialogo-valor" maxlength="80"><div class="pareja"><button value="si" class="principal">Aceptar</button><button value="no" formnovalidate>Cancelar</button></div></form></dialog>
-<script src="catalogo.js"></script><script src="compositor.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="capas.js"></script></html>
+<script src="catalogo.js"></script><script src="compositor.js"></script><script src="volumen.js"></script><script src="motor.js"></script><script src="nix/qrcode.js"></script><script src="conexion.js"></script><script src="editor.js"></script><script src="directo.js"></script><script src="capas.js"></script></html>

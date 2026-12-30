@@ -3,7 +3,7 @@ const nombres = ['Reposo','Habla','Parpadeo','Habla + ojos cerrados'];
 let pose=0, tecla=false, remoto=false, voz=false, blink=false, ventana, audio, flujo, frame;
 let cuadros=[], botones=[], salida, escenario;
 let vest=null, vestLeido='', turno=0;
-const estadoActual=()=>(voz || tecla || remoto || (pose & 1) ? 1 : 0) + (blink || (pose & 2) ? 2 : 0);
+const estadoActual=()=>(voz || tecla || remoto || cara.dato?.boca || (pose & 1) ? 1 : 0) + (blink || cara.dato?.ojos || (pose & 2) ? 2 : 0);
 function pintar(){
   const n=estadoActual();
   botones.forEach((b,i)=>b.setAttribute('aria-pressed',i===pose));
@@ -18,6 +18,7 @@ function pintar(){
   }
 }
 function aplicarFondo(){
+  document.dispatchEvent(new Event('directo'));
   if(!ventana || ventana.closed) return;
   const incluir=ui('fondo-obs').checked;
   ventana.document.body.style.background=incluir ? getComputedStyle(ui('escena')).background : '#00ff00';
@@ -99,15 +100,20 @@ ui('salida').onclick=()=>{
   prepararSalida(); pintar();
 };
 function parpadear(){
-  if(ui('auto').checked && pose<2){
+  if(ui('auto').checked && pose<2 && !cara.dato){
     blink=true; pintar();
     setTimeout(()=>{blink=false;pintar()},145);
   }
   setTimeout(parpadear,2700+Math.random()*3400);
 }
 setTimeout(parpadear,3500);
+// Con el tabulador, Espacio pulsa el botón enfocado. Tras un clic de ratón sigue sirviendo para hablar.
+let conTabulador=false;
+document.addEventListener('pointerdown',()=>{conTabulador=false},true);
+document.addEventListener('keydown',e=>{if(e.code==='Tab') conTabulador=true},true);
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space' && !['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
+  const control=conTabulador && ['BUTTON','SUMMARY'].includes(e.target.tagName);
+  if(e.code==='Space' && !control && !['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
     e.preventDefault(); tecla=true; pintar();
   }
 });

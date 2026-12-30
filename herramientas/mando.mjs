@@ -7,9 +7,9 @@ import {aplicar} from './vestuario.mjs';
 import {servirArchivo, cuerpo, json} from './archivos.mjs';
 
 const estudios = new Set(), mandos = new Set();
-let estado = {};
+let estado = {}, relieve = 0;
 const emitir = (grupo, dato) => { for (const r of grupo) r.write(`data: ${JSON.stringify(dato)}\n\n`); };
-const situacion = () => ({...estado, estudio: estudios.size > 0});
+const situacion = () => ({...estado, relieve, estudio: estudios.size > 0});
 
 export const hayEstudio = () => estudios.size > 0;
 export function eventos(req, res, esEstudio) {
@@ -20,8 +20,14 @@ export function eventos(req, res, esEstudio) {
   res.on('close', () => { clearInterval(latido); grupo.delete(res); if (esEstudio) emitir(mandos, situacion()); });
   esEstudio ? (res.write(': listo\n\n'), emitir(mandos, situacion())) : emitir([res], situacion());
 }
-export function contarPose({personaje, pose, parpadeo, cuadro}) {
-  estado = {personaje: String(personaje).slice(0, 80), pose: Number(pose) || 0, parpadeo: !!parpadeo, cuadro: Number(cuadro) || 0};
+const entre = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0));
+// Cómo se ve el directo: OBS repite la vista 2D o 3D elegida en el estudio.
+const vista = (e = {}) => ({modo: e.modo === '3d' ? '3d' : '2d', giro: entre(e.giro, -30, 30), inclinacion: entre(e.inclinacion, -18, 18), movimiento: entre(e.movimiento, 0, 100), espejo: e.espejo === true, fondo: /^[a-z-]{1,30}$/.test(e.fondo) ? e.fondo : ''});
+// El gesto del iPhone va como evento aparte para no mezclarlo con el estado.
+export function emitirCara(c) { for (const g of [estudios, mandos]) for (const r of g) r.write(`event: cara\ndata: ${JSON.stringify(c)}\n\n`); }
+export function avisarRelieve() { relieve = Date.now(); emitir(estudios, {op: 'relieve'}); emitir(mandos, situacion()); }
+export function contarPose({personaje, pose, parpadeo, cuadro, escena}) {
+  estado = {escena: vista(escena ?? undefined), personaje: String(personaje).slice(0, 80), pose: Number(pose) || 0, parpadeo: !!parpadeo, cuadro: [0, 1, 2, 3].includes(cuadro) ? cuadro : 0};
   emitir(mandos, situacion());
   return {};
 }
